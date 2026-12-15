@@ -107,8 +107,11 @@ def open_step(data, fname):
     try:
         text = bytes(data).decode('latin-1')
         if 'ISO-10303-21' not in text[:200]: return _j(dict(ok=False, error='ไฟล์นี้ไม่ใช่ STEP (.step / .stp)'))
-        parts, errs = flat2.read(text)
-        _S.clear(); _S['name'] = re.sub(r'\.(step|stp)$', '', fname, flags=re.I)
+        M = flat2.stepread.Model(text); bodies = M.solids(); parts, errs = [], []
+        for b in bodies:
+            try: q = flat2.body_part(M, b); q['_body'] = b; q['side'] = 1; parts.append(q)
+            except Exception as e: errs.append((b['name'], str(e)))
+        _S.clear(); _S['M'] = M; _S['name'] = re.sub(r'\.(step|stp)$', '', fname, flags=re.I)
         ok, skip = [], []
         for p in parts:
             if not p['flat']: skip.append(dict(name=p['name'], why='ชิ้นโค้ง/ไม่แบน — ยังคลี่ในแอพพลิเคชั่นไม่ได้')); continue
@@ -117,13 +120,17 @@ def open_step(data, fname):
             ok.append(p)
         for n, e in errs: skip.append(dict(name=n, why='อ่านไม่ได้: ' + e))
         _S['parts'] = ok
+        C = np.mean([p['centroid'] for p in ok], axis=0)
+        for p in ok:                       # which side faces away from the model centre (show face 'outside')
+            v = p['centroid'] - C; d = float(p['n'] @ v); L = float(np.linalg.norm(v)) or 1
+            p['out_side'] = 1 if d >= 0 else -1; p['amb'] = (not p['chamfer']) and abs(d) / L < 0.25
         rows = []
         for i, p in enumerate(ok):
             warn = None
             if p['wood'] is None: warn = 'สีนี้ไม่อยู่ในมาตรฐาน — ไม่รู้ว่าเป็นไม้อะไร'
             elif p['wthick'] and abs(p['wthick'] - p['th']) > 0.6: warn = f'สีบอก {p["wood"]} ({p["wthick"]:g} มม.) แต่ชิ้นหนา {p["th"]:g} มม.'
             outline = [_thin_list(L['pts']) for L in p['loops']]
-            rows.append(dict(i=i, name=p['name'], color=p['color'], wood=p['wood'], th=p['th'], r45=p['chamfer'],
+            rows.append(dict(i=i, name=p['name'], color=p['color'], wood=p['wood'], th=p['th'], r45=p['chamfer'], out=p['out_side'], amb=p['amb'],
                              w=round(p['size'][0], 1), h=round(p['size'][1], 1), warn=warn, pv=outline,
                              cham=[_thin_list(c['pts']) for c in p['cham']]))
         if not ok: return _j(dict(ok=False, error='ไม่พบชิ้นงานแบนในไฟล์', skip=skip))
@@ -135,13 +142,19 @@ def set_labels(js):
     """js: {"labels":[text or "" per part]} -> place labels, build the one-set EPS and open it as a Mass job"""
     try:
         q = json.loads(js); L = q['labels']; G = _glyphs(); miss = []
+        sides = q.get('sides') or [1] * len(_S['parts']); usetext = q.get('text', True)
+        for k, (p, sd) in enumerate(zip(_S['parts'], sides)):
+            if not p['chamfer'] and sd != p['side']:          # look at the part from its show face
+                keep = {x: p[x] for x in ('_body', 'out_side', 'amb', 'wood', 'wthick', 'red', 'color')}
+                np_ = flat2.body_part(_S['M'], p['_body'], sd); np_.update(keep); np_['side'] = sd
+                _S['parts'][k] = np_
         woods = q.get('woods') or {}
         for p in _S['parts']:                      # chosen wood -> standard colour of that wood (company palette)
             w = woods.get(p['color'])
             p['out_color'] = STD.get(w, p['color']) if w else p['color']
             p['red'] = (w or p['wood']) == 'MDF9'
         for p, t in zip(_S['parts'], L):
-            t = re.sub(r'[^A-Z0-9]', '', (t or '').upper())
+            t = re.sub(r'[^A-Z0-9]', '', (t or '').upper()) if usetext else ''
             p['label'] = t; p['lab'] = None
             if t:
                 s, h, rot = labelmod.place(p, G, t)

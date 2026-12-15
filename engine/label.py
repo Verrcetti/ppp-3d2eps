@@ -1,4 +1,4 @@
-import numpy as np
+import numpy as np, math
 from shapely.geometry import Polygon, box
 from shapely import affinity
 from shapely.prepared import prep
@@ -19,26 +19,24 @@ def material(p):
     for h in holes: m = m.difference(h)
     return m
 def place(p, G, text, clr=CLR, ks=(1, .75, .55, .4)):
-    m = material(p).buffer(-clr)
-    c = material(p).centroid
+    """upright text (p['lab_dir'] = letter-up direction in part coords), nearest the part centre, CLR clear of edges/holes"""
+    m = material(p).buffer(-clr); c = material(p).centroid
+    ld = p.get('lab_dir', np.array([0, 1.])); base = math.atan2(ld[1], ld[0]) - math.pi / 2
+    if m.is_empty: return None, None, None
+    pm = prep(m); x0, y0, x1, y1 = m.bounds
     for k in ks:
         h = H * k; st, w = text_strokes(G, text, h)
-        for rot in (0, 90):
-            bw, bh = (w, h) if rot == 0 else (h, w)
-            if m.is_empty: continue
-            x0, y0, x1, y1 = m.bounds; best = None
-            xs = np.arange(x0, x1 - bw + 1e-9, 2.0); ys = np.arange(y0, y1 - bh + 1e-9, 2.0)
-            if len(xs) and len(ys):
-                X, Y = np.meshgrid(xs, ys); X = X.ravel(); Y = Y.ravel()
-                order = np.argsort((X + bw / 2 - c.x) ** 2 + (Y + bh / 2 - c.y) ** 2)
-                pm = prep(m)
-                for k in order:                    # nearest to the centre first; first fit wins
-                    if pm.contains(box(X[k], Y[k], X[k] + bw, Y[k] + bh)): best = (0, X[k], Y[k]); break
-            if best:
-                _, x, y = best; out = []
-                for s in st:
-                    q = s if rot == 0 else np.c_[h - s[:, 1], s[:, 0]]
-                    out.append(q + [x, y])
-                return out, h, rot
-    if clr == CLR: return place(p, G, text, 2.0, (.35, .3))   # very thin parts: smaller text, 2 mm clear
+        for th in (base, base + math.pi / 2, base - math.pi / 2):        # upright first; sideways only if it cannot fit
+            ca, sa = math.cos(th), math.sin(th)
+            R = lambda P: np.c_[P[:, 0] * ca - P[:, 1] * sa, P[:, 0] * sa + P[:, 1] * ca]
+            bx = R(np.array([[0, 0], [w, 0], [w, h], [0, h]], float)); bc = bx.mean(0)
+            xs = np.arange(x0, x1 + 1e-9, 2.0); ys = np.arange(y0, y1 + 1e-9, 2.0)
+            if not len(xs) or not len(ys): continue
+            X, Y = np.meshgrid(xs, ys); X = X.ravel(); Y = Y.ravel()
+            order = np.argsort((X - c.x) ** 2 + (Y - c.y) ** 2)
+            for kk in order:
+                off = np.array([X[kk], Y[kk]]) - bc
+                if pm.contains(Polygon(bx + off)):
+                    return [R(s) + off for s in st], h, round(math.degrees(th)) % 360
+    if clr == CLR: return place(p, G, text, 2.0, (.35, .3))
     return None, None, None

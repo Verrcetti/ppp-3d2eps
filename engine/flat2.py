@@ -19,7 +19,8 @@ def face_area(F):
         a += _area3(P, o, U, V) * (1 if L['outer'] else -1)
     return a
 
-def body_part(M, body):
+def body_part(M, body, side=1):
+    """side=+1: look at the widest face from outside, -1: from the other side (show face choice). Chamfer parts ignore it."""
     F = [M.face(('#', f)) for f in body['face_ids']]
     for f in F: f['area'] = face_area(f)
     PL = [f for f in F if f['surf']['type'] == 'PLANE']
@@ -36,7 +37,7 @@ def body_part(M, body):
     flat = bool(h.min() > -0.02 and h.max() < th + 0.02)
     tilted = any((f['surf']['type'] == 'PLANE' and 0.05 < abs(f['surf']['n'] @ n) < 0.95) or f['surf']['type'] == 'CONICAL' for f in F)
     is_ch = (wide['area'] - sum(f['area'] for f in narrow_all) > 20) and tilted
-    up = -n if is_ch else n
+    up = -n if is_ch else side * n
     # frame: U along the longest straight edge of the outer loop
     best = None
     for L in wide['loops']:
@@ -85,7 +86,10 @@ def body_part(M, body):
     a2 = sum(abs(stepread.poly_area(L['pts'])) * (1 if L['outer'] else -1) for L in loops)
     # colour: body colour, else colour of the widest face
     col = body['color'] or body['fcol'].get(wide['id'])
-    return dict(name=body['name'], color=col, th=round(th, 2), chamfer=is_ch, cham=cham, loops=loops,
+    # letter 'up' (company standard): part top as in the model (+Y); flat-lying parts: towards the back (-Z)
+    Y = np.array([0, 1., 0]); dirm = Y if abs(up @ Y) < 0.9 else np.array([0, 0, -1.])
+    ld = np.array([dirm @ U, dirm @ V]); ld = ld / (np.linalg.norm(ld) or 1)
+    return dict(name=body['name'], color=col, n=n, up=up, centroid=allv.mean(0), lab_dir=ld, th=round(th, 2), chamfer=is_ch, cham=cham, loops=loops,
                 cham_outer=any(c['outer'] for c in cham), area=wide['area'], area2d=a2,
                 size=(allp.max(0) - mn).round(3).tolist(), flat=flat)
 

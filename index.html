@@ -138,17 +138,24 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 .wsel:focus-visible,.lab:focus-visible,#pfx:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 td.ask1{color:var(--warn);font-size:12.5px;font-weight:500;padding-top:0}
 .plist{max-height:min(46vh,520px);overflow:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0 4px}
-.plist .tb{margin:0;table-layout:fixed;width:100%}.plist td:nth-child(1),.plist th:nth-child(1){width:78px}.plist td:nth-child(3),.plist th:nth-child(3){width:118px}.plist td:nth-child(4),.plist th:nth-child(4){width:44px}.plist td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist tr[data-i]{cursor:pointer}.plist tr.cur td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.plist .tb{margin:0;table-layout:fixed;width:100%}.plist td:nth-child(1),.plist th:nth-child(1){width:78px}.plist td:nth-child(3),.plist th:nth-child(3){width:118px}.plist td:nth-child(4),.plist th:nth-child(4){width:96px}.plist td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist tr[data-i]{cursor:pointer}.plist tr.cur td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .lab{width:64px;font:inherit;font-size:13px;font-weight:600;min-height:32px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);padding:0 6px;text-transform:uppercase}
 #pfx{width:80px;text-transform:uppercase}
 b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px 6px}
+
+.opt2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:8px 0 0}.opt2 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.opt2 select{font:inherit;font-size:13.5px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:0 8px;max-width:100%}
+.opt2 .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:40px}.opt2 .chk input{width:20px;height:20px;accent-color:var(--acc)}
+.flip{font:inherit;font-size:12px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;cursor:pointer;white-space:nowrap}
+.flip:hover{border-color:var(--acc)}.flip:focus-visible{outline:2px solid var(--acc)}
+.plist.notxt td:nth-child(1),.plist.notxt th:nth-child(1){display:none}
 </style>
 </head>
 <body>
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><rect x="6" y="5" width="20" height="22" rx="2" fill="none" stroke="#efe6d4" stroke-width="1.4" opacity=".55"/><g fill="none" stroke="#ff8c00" stroke-width="1.8"><rect x="9" y="8" width="6" height="6" rx="1"/><rect x="17" y="8" width="6" height="6" rx="1"/><rect x="9" y="17" width="6" height="6" rx="1"/><rect x="17" y="17" width="6" height="6" rx="1"/></g></svg>
- <h1 id="ttl">PPP.Flat<span class="ver" id="verb">V 1.0</span></h1>
+ <h1 id="ttl">PPP.Flat<span class="ver" id="verb">V 1.1</span></h1>
  <button class="ib" id="palBtn" aria-label="จานสีมาตรฐาน" title="จานสีมาตรฐาน CorelDRAW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.5-.9-2.5 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="10.5" r="1.2" fill="currentColor"/></svg></button>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
@@ -239,7 +246,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 </div></div>
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script>
-const APP_VER='V 1.0';
+const APP_VER='V 1.1';
 const $=id=>document.getElementById(id);
 const WCOL={MDF6:'#57d669',MDF9:'#ff2b2b',PLY9:'#ff8c00',PLY5:'#ff00ff',MDF4:'#0a7db5','กระดาษอัด2.5':'#663333'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -270,7 +277,7 @@ async function openFile(f){
  busy('กำลังอ่านไฟล์ '+f.name,engReady?'แกะผิวที่กว้างที่สุดของทุกชิ้น':'รอเครื่องคำนวณโหลดเสร็จ…');
  try{const buf=await f.arrayBuffer();const r=await call({t:'open',buf,name:f.name},[buf]);busy();
   if(!r.ok){showMsg('อ่านไฟล์ไม่ได้: '+r.error+(r.skip&&r.skip.length?' · '+r.skip.map(x=>x.name+': '+x.why).join(' · '):''));return}
-  STEP=Object.assign(r,{file:f.name,size:f.size,prefix:'C',woods:{},sel:-1});
+  STEP=Object.assign(r,{file:f.name,size:f.size,prefix:'C',woods:{},sel:-1,mode:'out',text:true});STEP.parts.forEach(p=>p.flip=false);
   STEP.parts.forEach((p,i)=>p.lab='C'+(i+1));
   const groups={};STEP.parts.forEach(p=>{(groups[p.color]=groups[p.color]||[]).push(p)});STEP.groups=groups;
   for(const c in groups){const g=groups[c];STEP.woods[c]=g[0].wood||''}
@@ -280,6 +287,8 @@ async function openFile(f){
  }catch(e){busy();showMsg('อ่านไฟล์ไม่ได้: '+e.message)}}
 const WOODS=['MDF6','MDF4','MDF9','PLY9','PLY5','กระดาษอัด2.5'],WTH={MDF6:6,MDF4:4,MDF9:9,PLY9:9,PLY5:5,'กระดาษอัด2.5':2.5};
 let STEP=null;
+const sideOf=p=>p.r45?1:(STEP.mode==='out'?p.out:-p.out)*(p.flip?-1:1);       // +1 = as read, -1 = seen from the other face
+const faceTxt=p=>((STEP.mode==='out')!==p.flip)?'ด้านนอก':'ด้านใน';
 function groupWarn(c){const g=STEP.groups[c],w=STEP.woods[c];if(!w)return 'สีนี้ไม่อยู่ในมาตรฐาน — เลือกชนิดไม้';
  const ths=[...new Set(g.map(p=>p.th))];const bad=ths.filter(t=>Math.abs(t-WTH[w])>0.6);return bad.length?`ไม้ ${woodTxt(w)} หนา ${WTH[w]} มม. แต่ชิ้นในโมเดลหนา ${bad.join(', ')} มม. — ตรวจชนิดไม้`:''}
 function renderParts(){const el=$('partsBox');if(!STEP){el.innerHTML='';return}
@@ -288,11 +297,18 @@ function renderParts(){const el=$('partsBox');if(!STEP){el.innerHTML='';return}
  if(STEP.skip.length)h+=`<div class="note">${STEP.skip.map(x=>`⚠ ${esc(x.name)} — ${esc(x.why)}`).join('<br>')}</div>`;
  h+=`<table class="tb"><tr><th>สีในโมเดล</th><th>ชิ้น</th><th>หนา</th><th>ชนิดไม้</th></tr>${Object.keys(STEP.groups).map(c=>{const g=STEP.groups[c],w=groupWarn(c);
   return `<tr><td><span class="sw" style="background:${c}"></span>${c}</td><td>${g.length}</td><td>${[...new Set(g.map(p=>p.th))].join(', ')}</td><td><select class="wsel" data-c="${c}"${locked?' disabled':''}><option value="">— เลือก —</option>${WOODS.map(x=>`<option value="${x}"${STEP.woods[c]===x?' selected':''}>${woodTxt(x)}</option>`).join('')}</select></td></tr>${w?`<tr><td colspan="4" class="ask1">❓ ${esc(w)}</td></tr>`:''}`}).join('')}</table>`;
- h+=`<div class="sel" style="align-items:flex-end"><label>ตัวอักษรนำหน้า<input id="pfx" value="${esc(STEP.prefix)}" maxlength="3" autocapitalize="characters"${locked?' disabled':''}></label><button class="btn" id="renum"${locked?' disabled':''}>ใส่เลขใหม่</button></div>
- <p class="hint" style="margin:4px 0 8px">ตัวอักษรกำหนดชิ้นเรียงตามลำดับ body ในโมเดล · แก้ทีละชิ้นได้ในตาราง (เว้นว่าง = ไม่ใส่) · แตะแถวเพื่อดูชิ้นในภาพ</p>
- <div class="plist"><table class="tb"><tr><th>ตัวอักษร</th><th>body</th><th>ขนาด (มม.)</th><th></th></tr>${STEP.parts.map(p=>`<tr data-i="${p.i}" class="${STEP.sel===p.i?'cur':''}"><td><input class="lab" data-i="${p.i}" value="${esc(p.lab)}" maxlength="6"${locked?' disabled':''}></td><td><span class="sw" style="background:${p.color}"></span>${esc(p.name)}</td><td>${p.w} × ${p.h} · ${p.th}</td><td>${p.r45?'<b class="r45">R45</b>':''}</td></tr>`).join('')}</table></div>
+ h+=`<div class="opt2"><label>ผิวโชว์ (หงายขึ้นตอนตัด)<select id="mode"${locked?' disabled':''}><option value="out"${STEP.mode==='out'?' selected':''}>ด้านนอก — หันออกจากกลางโมเดล (ตู้ คอนโซล)</option><option value="in"${STEP.mode==='in'?' selected':''}>ด้านใน — หันเข้ากลางโมเดล (แผงในห้องโดยสาร)</option></select></label>
+ <label class="chk"><input type="checkbox" id="useTxt"${STEP.text?' checked':''}${locked?' disabled':''}> ใส่ตัวอักษรกำหนดชิ้น</label></div>
+ <p class="hint" style="margin:2px 0 8px">ชิ้น R45 หงายด้าน Chamfer ขึ้นตามโมเดลเสมอ · กด ⇄ เพื่อพลิกผิวโชว์ทีละชิ้น · ❓ = แอพพลิเคชั่นไม่แน่ใจว่าด้านไหนเป็นผิวโชว์ ช่วยดูในภาพ</p>`;
+ if(STEP.text)h+=`<div class="sel" style="align-items:flex-end"><label>ตัวอักษรนำหน้า<input id="pfx" value="${esc(STEP.prefix)}" maxlength="3" autocapitalize="characters"${locked?' disabled':''}></label><button class="btn" id="renum"${locked?' disabled':''}>ใส่เลขใหม่</button></div>
+ <p class="hint" style="margin:4px 0 8px">ตัวอักษรเรียงตามลำดับ body ในโมเดล ตั้งตรงตามชิ้นในโมเดล (ชิ้นที่วางนอน หัวตัวอักษรชี้ไปด้านหลัง) · แก้ทีละชิ้นได้ (เว้นว่าง = ไม่ใส่) · แตะแถวเพื่อดูชิ้นในภาพ</p>`;
+ h+=`
+ <div class="plist${STEP.text?'':' notxt'}"><table class="tb"><tr><th>ตัวอักษร</th><th>body</th><th>ขนาด (มม.)</th><th>ผิวโชว์</th></tr>${STEP.parts.map(p=>`<tr data-i="${p.i}" class="${STEP.sel===p.i?'cur':''}"><td><input class="lab" data-i="${p.i}" value="${esc(p.lab)}" maxlength="6"${locked?' disabled':''}></td><td><span class="sw" style="background:${p.color}"></span>${esc(p.name)}</td><td>${p.w} × ${p.h} · ${p.th}</td><td>${p.r45?'<b class="r45" title="หงายด้าน Chamfer ขึ้นตามโมเดล">R45</b>':`<button class="flip" data-i="${p.i}"${locked?' disabled':''} title="พลิกผิวโชว์">⇄ ${faceTxt(p)}${p.amb?' ❓':''}</button>`}</td></tr>`).join('')}</table></div>
  <div class="all">${locked?`<button class="btn" id="editParts">แก้ชนิดไม้ / ตัวอักษร</button>`:`<button class="btn pri" id="goParts">ยืนยัน แล้วคำนวณจำนวนชุด</button>`}<button class="btn" id="saveOne">บันทึก DXF แยกชิ้น (.zip)</button></div></div>`;
  el.innerHTML=h;
+ if($('mode'))$('mode').onchange=e=>{STEP.mode=e.target.value;renderParts();drawParts()};
+ if($('useTxt'))$('useTxt').onchange=e=>{STEP.text=e.target.checked;renderParts();drawParts()};
+ el.querySelectorAll('.flip').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=STEP.parts[+b.dataset.i];p.flip=!p.flip;p.amb=false;STEP.sel=p.i;renderParts();drawParts()});
  el.querySelectorAll('.wsel').forEach(x=>x.onchange=()=>{STEP.woods[x.dataset.c]=x.value;renderParts();drawParts()});
  el.querySelectorAll('.lab').forEach(x=>{x.oninput=()=>{STEP.parts[+x.dataset.i].lab=x.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};x.onclick=e=>e.stopPropagation()});
  el.querySelectorAll('.plist tr[data-i]').forEach(tr=>tr.onclick=()=>{STEP.sel=+tr.dataset.i===STEP.sel?-1:+tr.dataset.i;renderParts();if(!JOB)drawParts()});
@@ -303,7 +319,7 @@ function renderParts(){const el=$('partsBox');if(!STEP){el.innerHTML='';return}
 async function prepare(){const miss=Object.keys(STEP.groups).filter(c=>!STEP.woods[c]);
  if(miss.length){showMsg('ยังไม่ได้เลือกชนิดไม้ของสี '+miss.join(', '));return null}
  busy('กำลังใส่ตัวอักษรกำหนดชิ้น','หาที่ว่างในเนื้อไม้ใกล้กลางชิ้น ห่างขอบและรู 4 มม.');
- const r=await call({t:'labels',js:JSON.stringify({labels:STEP.parts.map(p=>p.lab),woods:STEP.woods})});busy();
+ const r=await call({t:'labels',js:JSON.stringify({labels:STEP.parts.map(p=>p.lab),woods:STEP.woods,sides:STEP.parts.map(sideOf),text:STEP.text})});busy();
  if(!r.ok){showMsg(r.error);return null}
  if(r.nolabel.length)showMsg('ใส่ตัวอักษรไม่ได้ (ชิ้นแคบเกิน): '+r.nolabel.join(', '));
  return r}
@@ -321,11 +337,12 @@ function drawParts(){if(!STEP){P=null;draw();return}let x=0,y=0,rowH=0,W=0;const
  const order=[...STEP.parts].sort((a,b)=>a.color<b.color?-1:a.color>b.color?1:a.i-b.i);let lastC=null;
  for(const p of order){if((x+p.w>MAXW&&x>0)||(lastC&&lastC!==p.color&&x>0)){x=0;y+=rowH+G*2;rowH=0}lastC=p.color;
   const sel=STEP.sel===p.i,col=STEP.woods[p.color]?WCOL[STEP.woods[p.color]]:p.color;
-  p.pv.forEach(a=>d.push({c:sel?'#ff8c00':col,p:a.map((v,k)=>k%2?v+y:v+x)}));
-  p.cham.forEach(a=>d.push({c:STEP.woods[p.color]==='MDF9'?'#000000':'#FF0000',p:a.map((v,k)=>k%2?v+y:v+x)}));
+  const sd=sideOf(p),my=v=>sd>0?v:p.h-v;
+  p.pv.forEach(a=>d.push({c:sel?'#ff8c00':col,p:a.map((v,k)=>k%2?my(v)+y:v+x)}));
+  p.cham.forEach(a=>d.push({c:STEP.woods[p.color]==='MDF9'?'#000000':'#FF0000',p:a.map((v,k)=>k%2?my(v)+y:v+x)}));
   pos.push({p,x,y});x+=p.w+G;W=Math.max(W,x);rowH=Math.max(rowH,p.h)}
  P={W:Math.max(W-G,10),H:y+rowH,d,parts:pos};['allS','prevS','nextS'].forEach(k=>$(k).hidden=true);
- $('vfile').textContent=`ชิ้นงานจากโมเดล ${STEP.parts.length} ชิ้น (ยังไม่จัดเรียง) · สีตามชนิดไม้ที่เลือก · เส้นแดง/ดำ = R45`;requestAnimationFrame(()=>{fit();draw()})}
+ $('vfile').textContent=`ชิ้นงานจากโมเดล ${STEP.parts.length} ชิ้น มองจากผิวโชว์ (ด้านที่หงายขึ้นตอนตัด) · สีตามชนิดไม้ที่เลือก · เส้นแดง/ดำ = R45`;requestAnimationFrame(()=>{fit();draw()})}
 function pickBest(more){const best=JOB.rows.reduce((a,b)=>b.util>a.util+0.05?b:a);const was=JOB.best;JOB.best=best.n;if(!was||(more&&+$('nIn').value===was&&document.activeElement!==$('nIn')))$('nIn').value=best.n;renderTable()}
 /* after 1–6 sets: keep trying more sets in the background and keep the "full board" points
    (the most sets that still fit before one more board is needed) — that is where the wood is used best */
@@ -352,7 +369,7 @@ function renderResult(){const el=$('result');if(!RES){el.innerHTML='';P=null;dra
  const r=RES;let h=`<div class="sheet"><h4>ผลจัด ${r.n} ชุด · ใช้ไม้ ${r.total} แผ่น</h4>
  <div class="file" style="border:0;padding-top:0"><div class="row"><span class="st ${r.ok?'ok':'bad'}">${r.ok?'✓':'✗'}</span><span class="nm">${r.ok?'ตรวจผ่าน: ครบทุกชิ้น ระยะห่างตามมาตรฐาน':'ไม่ผ่านการตรวจ — บันทึกไม่ได้'}</span></div>
  ${r.errors.length?`<ul class="err">${r.errors.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}</div>
- <table class="tb"><tr><th>ไม้</th><th>แผ่น</th><th>เดิม×${r.n}</th><th>ใช้ไม้</th><th></th></tr>${r.mats.map(m=>`<tr><td>${sw(m.wood)}${esc(m.wood_txt)}</td><td><b>${m.nsheets}</b></td><td>${m.orig*r.n}</td><td>${m.util}%</td><td>${m.kept?'ใช้ผังเดิม':(m.orig*r.n-m.nsheets>0?`ประหยัด ${m.orig*r.n-m.nsheets} แผ่น`:'')}</td></tr>`).join('')}</table>
+ <table class="tb"><tr><th>ไม้</th><th>แผ่น</th><th>ชิ้น</th><th>ใช้ไม้</th></tr>${r.mats.map(m=>`<tr><td>${sw(m.wood)}${esc(m.wood_txt)}</td><td><b>${m.nsheets}</b></td><td>${m.parts}</td><td>${m.util}%</td></tr>`).join('')}</table>
  ${r.notes.length?`<div class="note">${r.notes.map(esc).join('<br>')}</div>`:''}
  <div class="slist">${r.sheets.map((s,i)=>`<button class="srow${i===CURS?' cur':''}" data-i="${i}">${sw(s.wood)}<b>แผ่น ${s.no}</b> ${esc(s.wood_txt)}${s.cham?' · R45':''} · ${s.parts} ชิ้น · ${s.util}%${s.count>1?` · <b>ตัด ${s.count} แผ่น</b>`:''}${s.kind==='orig'?' · ผังเดิม':''}</button>`).join('')}</div>
  <div class="all"><button class="btn pri" id="saveEps"${r.ok?'':' disabled'}>บันทึก EPS</button>${window.showSaveFilePicker?`<button class="btn" id="saveAsEps"${r.ok?'':' disabled'}>บันทึกเป็น…</button>`:''}<button class="btn" id="toCnc"${r.ok?'':' disabled'}>ส่งต่อ PPP.CNC ทำไฟล์ตัด</button><button class="btn" id="saveDxf2">บันทึก DXF แยกชิ้น (.zip)</button></div>
@@ -406,7 +423,7 @@ function draw(){const dpr=devicePixelRatio||1;cv.width=cv.clientWidth*dpr;cv.hei
  const by={};P.d.forEach(o=>(by[o.c]=by[o.c]||[]).push(o.p));
  for(const c in by){ctx.strokeStyle=c.toLowerCase()==='#ffff00'?'#c9a600':c;ctx.lineWidth=c==='#FF0000'||c==='#000000'?1.6:1.1;ctx.beginPath();for(const a of by[c]){ctx.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)ctx.lineTo(X(a[i]),Y(a[i+1]))}ctx.stroke()}
  ctx.fillStyle='#2b2f34';ctx.font='12px "IBM Plex Sans Thai",sans-serif';
- if(P.parts){ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';P.parts.forEach(o=>{ctx.fillStyle=STEP.sel===o.p.i?'#ff8c00':'#2b2f34';ctx.fillText(o.p.lab||'–',X(o.x)+2,Y(o.y+o.p.h)-5)})}
+ if(P.parts){ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';P.parts.forEach(o=>{ctx.fillStyle=STEP.sel===o.p.i?'#ff8c00':'#2b2f34';ctx.fillText((STEP.text?(o.p.lab||'–'):'')+(o.p.r45?' R45':' · '+faceTxt(o.p))+(o.p.amb?' ❓':''),X(o.x)+2,Y(o.y+o.p.h)-5)})}
  else ctx.fillText('0,0',X(0)+3,Y(0)-4)}
 $('fit').onclick=()=>{fit();draw()};
 $('allS').onclick=()=>{ALL=!ALL;$('allS').classList.toggle('on',ALL);drawSheet()};
