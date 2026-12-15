@@ -46,6 +46,8 @@ def build(parts, name):
         dx, dy = X + 30, 30
         c = p.get('out_color') or p['color']; col = tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
         objs.append((col, [loop_raw(L, dx, dy) for L in p['loops']]))
+        if p.get('kerf'):
+            objs.append(((0x8F / 255, 0x68 / 255, 0x38 / 255), [[('m', *(q[0] + [dx, dy]))] + [('l', *(v + [dx, dy])) for v in q[1:]] for q in p['kerf']]))
         if p.get('lab'):
             objs.append(((0x65 / 255, 0, 0), [[('m', *(q[0] + [dx, dy]))] + [('l', *(v + [dx, dy])) for v in q[1:]] for q in p['lab']]))
         red = p.get('red')

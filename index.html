@@ -141,6 +141,7 @@ td.ask1{color:var(--warn);font-size:12.5px;font-weight:500;padding-top:0}
 .plist .tb{margin:0;table-layout:fixed;width:100%}.plist td:nth-child(1),.plist th:nth-child(1){width:78px}.plist td:nth-child(3),.plist th:nth-child(3){width:118px}.plist td:nth-child(4),.plist th:nth-child(4){width:96px}.plist td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plist tr[data-i]{cursor:pointer}.plist tr.cur td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .lab{width:64px;font:inherit;font-size:13px;font-weight:600;min-height:32px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);padding:0 6px;text-transform:uppercase}
 #pfx{width:80px;text-transform:uppercase}
+b.kf{font-size:11px;color:#fff;background:#8F6838;border-radius:5px;padding:1px 6px;white-space:nowrap}
 b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px 6px}
 
 .opt2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:8px 0 0}.opt2 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
@@ -287,7 +288,7 @@ async function openFile(f){
  }catch(e){busy();showMsg('อ่านไฟล์ไม่ได้: '+e.message)}}
 const WOODS=['MDF6','MDF4','MDF9','PLY9','PLY5','กระดาษอัด2.5'],WTH={MDF6:6,MDF4:4,MDF9:9,PLY9:9,PLY5:5,'กระดาษอัด2.5':2.5};
 let STEP=null;
-const sideOf=p=>p.r45?1:(STEP.mode==='out'?p.out:-p.out)*(p.flip?-1:1);       // +1 = as read, -1 = seen from the other face
+const sideOf=p=>(p.r45||p.kerf)?1:(STEP.mode==='out'?p.out:-p.out)*(p.flip?-1:1);       // +1 = as read, -1 = seen from the other face
 const faceTxt=p=>((STEP.mode==='out')!==p.flip)?'ด้านนอก':'ด้านใน';
 function groupWarn(c){const g=STEP.groups[c],w=STEP.woods[c];if(!w)return 'สีนี้ไม่อยู่ในมาตรฐาน — เลือกชนิดไม้';
  const ths=[...new Set(g.map(p=>p.th))];const bad=ths.filter(t=>Math.abs(t-WTH[w])>0.6);return bad.length?`ไม้ ${woodTxt(w)} หนา ${WTH[w]} มม. แต่ชิ้นในโมเดลหนา ${bad.join(', ')} มม. — ตรวจชนิดไม้`:''}
@@ -299,11 +300,11 @@ function renderParts(){const el=$('partsBox');if(!STEP){el.innerHTML='';return}
   return `<tr><td><span class="sw" style="background:${c}"></span>${c}</td><td>${g.length}</td><td>${[...new Set(g.map(p=>p.th))].join(', ')}</td><td><select class="wsel" data-c="${c}"${locked?' disabled':''}><option value="">— เลือก —</option>${WOODS.map(x=>`<option value="${x}"${STEP.woods[c]===x?' selected':''}>${woodTxt(x)}</option>`).join('')}</select></td></tr>${w?`<tr><td colspan="4" class="ask1">❓ ${esc(w)}</td></tr>`:''}`}).join('')}</table>`;
  h+=`<div class="opt2"><label>ผิวโชว์ (หงายขึ้นตอนตัด)<select id="mode"${locked?' disabled':''}><option value="out"${STEP.mode==='out'?' selected':''}>ด้านนอก — หันออกจากกลางโมเดล (ตู้ คอนโซล)</option><option value="in"${STEP.mode==='in'?' selected':''}>ด้านใน — หันเข้ากลางโมเดล (แผงในห้องโดยสาร)</option></select></label>
  <label class="chk"><input type="checkbox" id="useTxt"${STEP.text?' checked':''}${locked?' disabled':''}> ใส่ตัวอักษรกำหนดชิ้น</label></div>
- <p class="hint" style="margin:2px 0 8px">ชิ้น R45 หงายด้าน Chamfer ขึ้นตามโมเดลเสมอ · กด ⇄ เพื่อพลิกผิวโชว์ทีละชิ้น · ❓ = แอพพลิเคชั่นไม่แน่ใจว่าด้านไหนเป็นผิวโชว์ ช่วยดูในภาพ</p>`;
+ <p class="hint" style="margin:2px 0 8px">ชิ้น R45 หงายด้าน Chamfer ขึ้นตามโมเดลเสมอ · ชิ้นโค้งคลี่แล้วเซาะร่อง (สีน้ำตาล) หงายด้านในขึ้นเสมอ · กด ⇄ เพื่อพลิกผิวโชว์ทีละชิ้น · ❓ = แอพพลิเคชั่นไม่แน่ใจว่าด้านไหนเป็นผิวโชว์ ช่วยดูในภาพ</p>`;
  if(STEP.text)h+=`<div class="sel" style="align-items:flex-end"><label>ตัวอักษรนำหน้า<input id="pfx" value="${esc(STEP.prefix)}" maxlength="3" autocapitalize="characters"${locked?' disabled':''}></label><button class="btn" id="renum"${locked?' disabled':''}>ใส่เลขใหม่</button></div>
  <p class="hint" style="margin:4px 0 8px">ตัวอักษรเรียงตามลำดับ body ในโมเดล ตั้งตรงตามชิ้นในโมเดล (ชิ้นที่วางนอน หัวตัวอักษรชี้ไปด้านหลัง) · แก้ทีละชิ้นได้ (เว้นว่าง = ไม่ใส่) · แตะแถวเพื่อดูชิ้นในภาพ</p>`;
  h+=`
- <div class="plist${STEP.text?'':' notxt'}"><table class="tb"><tr><th>ตัวอักษร</th><th>body</th><th>ขนาด (มม.)</th><th>ผิวโชว์</th></tr>${STEP.parts.map(p=>`<tr data-i="${p.i}" class="${STEP.sel===p.i?'cur':''}"><td><input class="lab" data-i="${p.i}" value="${esc(p.lab)}" maxlength="6"${locked?' disabled':''}></td><td><span class="sw" style="background:${p.color}"></span>${esc(p.name)}</td><td>${p.w} × ${p.h} · ${p.th}</td><td>${p.r45?'<b class="r45" title="หงายด้าน Chamfer ขึ้นตามโมเดล">R45</b>':`<button class="flip" data-i="${p.i}"${locked?' disabled':''} title="พลิกผิวโชว์">⇄ ${faceTxt(p)}${p.amb?' ❓':''}</button>`}</td></tr>`).join('')}</table></div>
+ <div class="plist${STEP.text?'':' notxt'}"><table class="tb"><tr><th>ตัวอักษร</th><th>body</th><th>ขนาด (มม.)</th><th>ผิวโชว์</th></tr>${STEP.parts.map(p=>`<tr data-i="${p.i}" class="${STEP.sel===p.i?'cur':''}"><td><input class="lab" data-i="${p.i}" value="${esc(p.lab)}" maxlength="6"${locked?' disabled':''}></td><td><span class="sw" style="background:${p.color}"></span>${esc(p.name)}</td><td>${p.w} × ${p.h} · ${p.th}</td><td>${p.kerf?'<b class="kf" title="ชิ้นโค้ง คลี่แล้วเซาะร่อง — หงายด้านในขึ้นเสมอ">เซาะร่อง</b>':p.r45?'<b class="r45" title="หงายด้าน Chamfer ขึ้นตามโมเดล">R45</b>':`<button class="flip" data-i="${p.i}"${locked?' disabled':''} title="พลิกผิวโชว์">⇄ ${faceTxt(p)}${p.amb?' ❓':''}</button>`}</td></tr>`).join('')}</table></div>
  <div class="all">${locked?`<button class="btn" id="editParts">แก้ชนิดไม้ / ตัวอักษร</button>`:`<button class="btn pri" id="goParts">ยืนยัน แล้วคำนวณจำนวนชุด</button>`}<button class="btn" id="saveOne">บันทึก DXF แยกชิ้น (.zip)</button></div></div>`;
  el.innerHTML=h;
  if($('mode'))$('mode').onchange=e=>{STEP.mode=e.target.value;renderParts();drawParts()};
@@ -324,10 +325,10 @@ async function prepare(){const miss=Object.keys(STEP.groups).filter(c=>!STEP.woo
  if(r.nolabel.length)showMsg('ใส่ตัวอักษรไม่ได้ (ชิ้นแคบเกิน): '+r.nolabel.join(', '));
  return r}
 async function confirmParts(){try{const r=await prepare();if(!r)return;
-  JOB=Object.assign(r,{name:STEP.file,size:STEP.size,rows:[],notes:[]});RES=null;renderParts();renderJob();$('setsBox').hidden=false;P=null;draw();
-  for(let n=1;n<=6;n++){if(!JOB)return;busy('กำลังเทียบจำนวนชุด',`ลองจัด ${n} ชุด (จาก 6)`);const row=await call({t:'row',n});if(!JOB)return;JOB.rows.push(row);renderTable()}
-  pickBest();busy();
-  await moreRows(JOB);
+  JOB=Object.assign(r,{name:STEP.file,size:STEP.size,rows:[],notes:[]});RES=null;renderParts();renderJob();P=null;draw();
+  busy('กำลังจัดเรียงลงแผ่น','ลองจัดหลายแบบ เลือกแบบที่ใช้แผ่นน้อยที่สุดและชิ้นชิดกันที่สุด แล้วอ่านไฟล์กลับมาตรวจระยะทุกชิ้น');
+  const m=await call({t:'make',n:1});busy();if(m.error&&!m.sheets){showMsg('จัดเรียงไม่ได้: '+m.error);return}
+  RES=m;CURS=0;ALL=true;$('allS').classList.add('on');renderResult();drawSheet()
  }catch(e){busy();showMsg('ทำไม่ได้: '+e.message)}}
 async function saveDxf(){try{if(!JOB){const r=await prepare();if(!r)return}
   const buf=await call({t:'dxf'});const name=STEP.name+' DXF.zip';const blob=new Blob([buf],{type:'application/zip'});
@@ -339,6 +340,7 @@ function drawParts(){if(!STEP){P=null;draw();return}let x=0,y=0,rowH=0,W=0;const
   const sel=STEP.sel===p.i,col=STEP.woods[p.color]?WCOL[STEP.woods[p.color]]:p.color;
   const sd=sideOf(p),my=v=>sd>0?v:p.h-v;
   p.pv.forEach(a=>d.push({c:sel?'#ff8c00':col,p:a.map((v,k)=>k%2?my(v)+y:v+x)}));
+  (p.kf||[]).forEach(a=>d.push({c:'#8F6838',p:a.map((v,k)=>k%2?my(v)+y:v+x)}));
   p.cham.forEach(a=>d.push({c:STEP.woods[p.color]==='MDF9'?'#000000':'#FF0000',p:a.map((v,k)=>k%2?my(v)+y:v+x)}));
   pos.push({p,x,y});x+=p.w+G;W=Math.max(W,x);rowH=Math.max(rowH,p.h)}
  P={W:Math.max(W-G,10),H:y+rowH,d,parts:pos};['allS','prevS','nextS'].forEach(k=>$(k).hidden=true);
@@ -355,9 +357,7 @@ async function moreRows(job){const t0=Date.now();job.extra=true;job.all=job.rows
  if(JOB!==job)return;job.extra=false;job.lastN=job.all[job.all.length-1].n;renderTable()}
 const woodTxt=w=>w==='กระดาษอัด2.5'?'กระดาษอัด 2.5':w;
 function sw(w){return `<span class="sw" style="background:${WCOL[w]||'#999'}"></span>`}
-function renderJob(){
- $('mats').innerHTML=`<div class="sheet"><h4>งาน 1 ชุด</h4><table class="tb"><tr><th>ไม้</th><th>ชิ้น</th><th>ชิ้น R45</th></tr>${JOB.mats.map(m=>`<tr><td>${sw(m.wood)}${esc(m.wood_txt)}</td><td>${m.parts}</td><td>${m.cham}</td></tr>`).join('')}</table></div>`;
- renderTable();renderResult()}
+function renderJob(){$('mats').innerHTML='';renderResult()}
 function renderTable(){if(!JOB)return;const R=JOB.rows;
  $('tbl').innerHTML=R.length?`<table class="tb sel1"><tr><th>ชุด</th>${JOB.mats.map(m=>`<th>${sw(m.wood)}${esc(m.wood_txt)}</th>`).join('')}<th>รวม</th><th>ใช้ไม้</th></tr>${R.map(r=>`<tr data-n="${r.n}" class="${JOB.best===r.n?'best':''}${+$('nIn').value===r.n?' cur':''}"><td>${r.n}${JOB.best===r.n?' ★':''}${r.full?' <small>เต็ม '+r.total+' แผ่น</small>':''}</td>${r.per.map(p=>`<td>${p.nsheets}</td>`).join('')}<td><b>${r.total}</b></td><td>${r.util}%</td></tr>`).join('')}</table><p class="hint" style="margin:6px 0 0">ตัวเลข = จำนวนแผ่นไม้ (คำนวณแบบเร็ว ตอนกดจัดเรียงจะลองละเอียดกว่านี้) · ★ = ใช้ไม้คุ้มที่สุด · "เต็ม" = ชุดมากที่สุดที่ยังใช้แผ่นเท่านี้ · แตะแถวเพื่อเลือก${JOB.extra?`<br>กำลังลองจำนวนชุดเพิ่ม (${JOB.tryN||7} ชุด) เพื่อหาจุดคุ้ม…`:JOB.lastN?`<br>ลองถึง ${JOB.lastN} ชุดแล้ว · จำนวนอื่นพิมพ์ในช่องจัดกี่ชุดได้`:''}</p>`:'<p class="hint">กำลังคำนวณ…</p>';
  document.querySelectorAll('#tbl tr[data-n]').forEach(tr=>tr.onclick=()=>{$('nIn').value=tr.dataset.n;renderTable()})}
@@ -366,18 +366,18 @@ $('goBtn').onclick=async()=>{if(JOB)JOB.stop=true;const n=Math.max(1,Math.min(30
  busy(`กำลังจัดเรียง ${n} ชุด`,'ลองจัดหลายแบบแล้วเลือกแบบที่ใช้แผ่นน้อยที่สุด จากนั้นอ่านไฟล์กลับมาตรวจระยะทุกชิ้น (อาจใช้เวลาครึ่งนาทีถึงนาที)');
  try{const r=await call({t:'make',n});busy();if(r.error&&!r.sheets){showMsg('จัดเรียงไม่ได้: '+r.error);return}RES=r;CURS=0;ALL=true;$('allS').classList.add('on');renderResult();drawSheet()}catch(e){busy();showMsg('จัดเรียงไม่ได้: '+e.message)}};
 function renderResult(){const el=$('result');if(!RES){el.innerHTML='';P=null;draw();return}
- const r=RES;let h=`<div class="sheet"><h4>ผลจัด ${r.n} ชุด · ใช้ไม้ ${r.total} แผ่น</h4>
+ const r=RES;let h=`<div class="sheet"><h4>ผลจัดเรียง · ใช้ไม้ ${r.total} แผ่น</h4>
  <div class="file" style="border:0;padding-top:0"><div class="row"><span class="st ${r.ok?'ok':'bad'}">${r.ok?'✓':'✗'}</span><span class="nm">${r.ok?'ตรวจผ่าน: ครบทุกชิ้น ระยะห่างตามมาตรฐาน':'ไม่ผ่านการตรวจ — บันทึกไม่ได้'}</span></div>
  ${r.errors.length?`<ul class="err">${r.errors.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}</div>
  <table class="tb"><tr><th>ไม้</th><th>แผ่น</th><th>ชิ้น</th><th>ใช้ไม้</th></tr>${r.mats.map(m=>`<tr><td>${sw(m.wood)}${esc(m.wood_txt)}</td><td><b>${m.nsheets}</b></td><td>${m.parts}</td><td>${m.util}%</td></tr>`).join('')}</table>
  ${r.notes.length?`<div class="note">${r.notes.map(esc).join('<br>')}</div>`:''}
  <div class="slist">${r.sheets.map((s,i)=>`<button class="srow${i===CURS?' cur':''}" data-i="${i}">${sw(s.wood)}<b>แผ่น ${s.no}</b> ${esc(s.wood_txt)}${s.cham?' · R45':''} · ${s.parts} ชิ้น · ${s.util}%${s.count>1?` · <b>ตัด ${s.count} แผ่น</b>`:''}${s.kind==='orig'?' · ผังเดิม':''}</button>`).join('')}</div>
- <div class="all"><button class="btn pri" id="saveEps"${r.ok?'':' disabled'}>บันทึก EPS</button>${window.showSaveFilePicker?`<button class="btn" id="saveAsEps"${r.ok?'':' disabled'}>บันทึกเป็น…</button>`:''}<button class="btn" id="toCnc"${r.ok?'':' disabled'}>ส่งต่อ PPP.CNC ทำไฟล์ตัด</button><button class="btn" id="saveDxf2">บันทึก DXF แยกชิ้น (.zip)</button></div>
+ <div class="all"><button class="btn pri" id="saveEps"${r.ok?'':' disabled'}>บันทึก EPS</button>${window.showSaveFilePicker?`<button class="btn" id="saveAsEps"${r.ok?'':' disabled'}>บันทึกเป็น…</button>`:''}<button class="btn" id="toCnc"${r.ok?'':' disabled'}>ส่งต่อ PPP.CNC ทำไฟล์ตัด</button><button class="btn" id="toMass"${r.ok?'':' disabled'}>ส่งต่อ PPP.Mass จัดหลายชุด</button><button class="btn" id="saveDxf2">บันทึก DXF แยกชิ้น (.zip)</button></div>
  <p class="hint">ไฟล์ EPS มีกรอบ 1219 × 2420 ทุกแผ่น พร้อมป้ายใต้กรอบ (เช่น 1.1 … R45 / 1.2 … 2.5MM, X2 = ตัด 2 แผ่น) เปิดใน CorelDRAW ด้วย File › Import ได้</p></div>`;
  el.innerHTML=h;
  el.querySelectorAll('.srow').forEach(b=>b.onclick=()=>{CURS=+b.dataset.i;ALL=false;$('allS').classList.remove('on');renderResult();drawSheet()});
- if($('saveEps'))$('saveEps').onclick=()=>saveEps(false);if($('saveAsEps'))$('saveAsEps').onclick=()=>saveEps(true);if($('toCnc'))$('toCnc').onclick=toCnc;if($('saveDxf2'))$('saveDxf2').onclick=saveDxf}
-function epsName(){return RES.n===1?`${JOB.base}_NEST_1219x2420.eps`:`${JOB.base} ${RES.n} ชุด.eps`}
+ if($('saveEps'))$('saveEps').onclick=()=>saveEps(false);if($('saveAsEps'))$('saveAsEps').onclick=()=>saveEps(true);if($('toCnc'))$('toCnc').onclick=toCnc;if($('saveDxf2'))$('saveDxf2').onclick=saveDxf;if($('toMass'))$('toMass').onclick=toMass}
+function epsName(){return `${JOB.base}_NEST_1219x2420.eps`}
 async function getEps(){return await call({t:'eps'})}
 async function saveEps(as){try{const buf=await getEps();const name=epsName();
   if(as){const last=await idbGet('lastFile');const h=await showSaveFilePicker(Object.assign({suggestedName:name,types:[{description:'EPS',accept:{'application/postscript':['.eps']}}]},last?{startIn:last}:{startIn:'downloads'}));
@@ -390,7 +390,9 @@ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 async function stageHandoff(){const buf=await getEps();
   const db=await new Promise((res,rej)=>{const q=indexedDB.open('ppp-handoff',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
   await new Promise((res,rej)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put({name:epsName(),buf,t:Date.now()},'eps');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
-function openCnc(){const a=document.createElement('a');a.href=new URL('../ppp-cnc/?from=mass',location.href).href;a.target='_blank';a.rel='opener';document.body.appendChild(a);a.click();a.remove()}
+function openMass(){const a=document.createElement('a');a.href=new URL('../ppp-mass/?from=flat',location.href).href;a.target='_blank';a.rel='opener';document.body.appendChild(a);a.click();a.remove()}
+async function toMass(){try{await stageHandoff();openMass()}catch(e){showMsg('ส่งต่อไม่ได้: '+e.message)}}
+function openCnc(){const a=document.createElement('a');a.href=new URL('../ppp-cnc/?from=flat',location.href).href;a.target='_blank';a.rel='opener';document.body.appendChild(a);a.click();a.remove()}
 async function toCnc(){try{await stageHandoff();
   if(IS_PC&&lsGet('ppp-handoff-setup')!=='done'){$('hoAddr').textContent=IS_EDGE?'edge://apps':'chrome://app-settings';$('hoDlg').hidden=false;$('hoGo').focus();return}
   openCnc()}catch(e){showMsg('ส่งต่อไม่ได้: '+e.message)}}
@@ -423,7 +425,7 @@ function draw(){const dpr=devicePixelRatio||1;cv.width=cv.clientWidth*dpr;cv.hei
  const by={};P.d.forEach(o=>(by[o.c]=by[o.c]||[]).push(o.p));
  for(const c in by){ctx.strokeStyle=c.toLowerCase()==='#ffff00'?'#c9a600':c;ctx.lineWidth=c==='#FF0000'||c==='#000000'?1.6:1.1;ctx.beginPath();for(const a of by[c]){ctx.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)ctx.lineTo(X(a[i]),Y(a[i+1]))}ctx.stroke()}
  ctx.fillStyle='#2b2f34';ctx.font='12px "IBM Plex Sans Thai",sans-serif';
- if(P.parts){ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';P.parts.forEach(o=>{ctx.fillStyle=STEP.sel===o.p.i?'#ff8c00':'#2b2f34';ctx.fillText((STEP.text?(o.p.lab||'–'):'')+(o.p.r45?' R45':' · '+faceTxt(o.p))+(o.p.amb?' ❓':''),X(o.x)+2,Y(o.y+o.p.h)-5)})}
+ if(P.parts){ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';P.parts.forEach(o=>{ctx.fillStyle=STEP.sel===o.p.i?'#ff8c00':'#2b2f34';ctx.fillText((STEP.text?(o.p.lab||'–'):'')+(o.p.kerf?' เซาะร่อง':o.p.r45?' R45':' · '+faceTxt(o.p))+(o.p.amb?' ❓':''),X(o.x)+2,Y(o.y+o.p.h)-5)})}
  else ctx.fillText('0,0',X(0)+3,Y(0)-4)}
 $('fit').onclick=()=>{fit();draw()};
 $('allS').onclick=()=>{ALL=!ALL;$('allS').classList.toggle('on',ALL);drawSheet()};

@@ -28,13 +28,15 @@ def body_part(M, body, side=1):
     opp = [f for f in PL if f['surf']['n'] @ n < -0.999]
     if not opp: raise ValueError('หาผิวด้านหลังไม่เจอ')
     dist = lambda f: abs(d0 - n @ f['surf']['o'])
-    th = max(dist(f) for f in opp)
+    th = dist(max(opp, key=lambda f: f['area']))          # thickness = to the biggest opposite face (not the farthest)
     narrow_all = [f for f in opp if abs(dist(f) - th) < 1e-3]
     narrow = max(narrow_all, key=lambda f: f['area'])
     # flat body = every vertex lies between the two big faces
     allv = np.vstack([e[0] for f in F for L in f['loops'] for e in L['edges']])
     h = d0 - allv @ n
-    flat = bool(h.min() > -0.02 and h.max() < th + 0.02)
+    flat = bool(h.min() > -0.02 and h.max() < th + 0.02) and th <= 30      # a board is never thicker than 30 mm
+    if not flat:
+        return curved_part(M, body, F, _skin_thickness(PL))
     tilted = any((f['surf']['type'] == 'PLANE' and 0.05 < abs(f['surf']['n'] @ n) < 0.95) or f['surf']['type'] == 'CONICAL' for f in F)
     is_ch = (wide['area'] - sum(f['area'] for f in narrow_all) > 20) and tilted
     up = -n if is_ch else side * n
@@ -99,3 +101,29 @@ def read(text):
         try: out.append(body_part(M, b))
         except Exception as e: errs.append((b['name'], str(e)))
     return out, errs
+
+
+def curved_part(M, body, F, th):
+    """bent body -> unrolled outer skin with kerf grooves (inner side up, side locked)"""
+    import unroll
+    u = unroll.unroll(M, body, th)
+    loops = [dict(outer=(k == 0), pts=L, edges=[('poly', L)]) for k, L in enumerate(u['loops'])]
+    col = body['color']
+    if not col:
+        big = max((f for f in F if f['surf']['type'] == 'PLANE'), key=lambda f: f['area'] or 0)
+        col = body['fcol'].get(big['id'])
+    allv = np.vstack([e[0] for f in F for L in f['loops'] for e in L['edges']])
+    return dict(name=body['name'], color=col, th=round(th, 2), chamfer=False, cham=[], cham_outer=False, loops=loops,
+                kerf=u['kerf'], bends=len(u['bends']), area=u['area'], area2d=u['area'], size=u['size'], flat=True, curved=True,
+                n=u['axis'], up=u['axis'], centroid=allv.mean(0), lab_dir=u['lab_dir'], len_err=u['len_err'])
+
+def _skin_thickness(PL):
+    """thickness of a bent board: closest pair of opposite parallel planes of real size"""
+    big = sum(f['area'] for f in PL); best = None
+    for i, f in enumerate(PL):
+        for g in PL[i + 1:]:
+            if f['surf']['n'] @ g['surf']['n'] > -0.999 or min(f['area'], g['area']) < 0.02 * big: continue
+            d = abs(f['surf']['n'] @ (f['surf']['o'] - g['surf']['o']))
+            if d > 0.3 and (best is None or d < best): best = d
+    if best is None: raise ValueError('หาความหนาไม่เจอ')
+    return best

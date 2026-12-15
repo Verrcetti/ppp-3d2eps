@@ -21,6 +21,10 @@ def material(p):
 def place(p, G, text, clr=CLR, ks=(1, .75, .55, .4)):
     """upright text (p['lab_dir'] = letter-up direction in part coords), nearest the part centre, CLR clear of edges/holes"""
     m = material(p).buffer(-clr); c = material(p).centroid
+    if p.get('kerf'):                                   # keep letters off the grooves
+        from shapely.geometry import LineString as _LS
+        from shapely.ops import unary_union as _uu
+        m = m.difference(_uu([_LS(k) for k in p['kerf']]).buffer(2.0))
     ld = p.get('lab_dir', np.array([0, 1.])); base = math.atan2(ld[1], ld[0]) - math.pi / 2
     if m.is_empty: return None, None, None
     pm = prep(m); x0, y0, x1, y1 = m.bounds

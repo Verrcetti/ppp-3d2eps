@@ -1,7 +1,7 @@
 /* PPP.Flat engine worker: Pyodide (Python in the browser) + numpy + shapely + our engine (engine/*). Cached offline by sw.js. */
 importScripts('pyodide/pyodide.js');
 let py = null, ready = null;
-const ENGINE = ['eps.py', 'mass.py', 'raster.py', 'check_mass.py', 'app.py', 'font.json', 'stepread.py', 'flat2.py', 'label.py', 'toeps.py', 'dxfw.py', 'glyphs.json'];
+const ENGINE = ['eps.py', 'mass.py', 'raster.py', 'check_mass.py', 'app.py', 'font.json', 'stepread.py', 'flat2.py', 'label.py', 'toeps.py', 'dxfw.py', 'glyphs.json', 'unroll.py'];
 function boot(v) {
   if (!ready) ready = (async () => {
     postMessage({ t: 'status', msg: 'กำลังโหลดเครื่องคำนวณ (Python)…' });

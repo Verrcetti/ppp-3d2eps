@@ -33,6 +33,10 @@ def part_dxf(p):
                 d.arc(c, r, *((a0, a1) if ccw else (a1, a0)), lay)
             else:
                 for a, b in zip(q[:-1], q[1:]): d.line(a, b, lay)
+    if p.get('kerf'):
+        d.layer('KERF', '#8F6838')
+        for q in p['kerf']:
+            for a, b in zip(q[:-1], q[1:]): d.line(a, b, 'KERF')
     if p.get('lab'):
         d.layer('LABEL', '#650000')
         for s in p['lab']:
