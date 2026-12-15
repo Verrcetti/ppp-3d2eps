@@ -155,8 +155,8 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 <body>
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
- <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><rect x="6" y="5" width="20" height="22" rx="2" fill="none" stroke="#efe6d4" stroke-width="1.4" opacity=".55"/><g fill="none" stroke="#ff8c00" stroke-width="1.8"><rect x="9" y="8" width="6" height="6" rx="1"/><rect x="17" y="8" width="6" height="6" rx="1"/><rect x="9" y="17" width="6" height="6" rx="1"/><rect x="17" y="17" width="6" height="6" rx="1"/></g></svg>
- <h1 id="ttl">PPP.3D2EPS<span class="ver" id="verb">V 1.0</span></h1>
+ <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><g stroke-linejoin="round" stroke-width="1.6"><path d="M16 5 L26 10.5 L16 16 L6 10.5 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00"/><path d="M6 10.5 L16 16 L16 27 L6 21.5 Z" fill="#ff8c00" fill-opacity=".15" stroke="#ff8c00"/><path d="M26 10.5 L16 16 L16 27 L26 21.5 Z" fill="#efe6d4" fill-opacity=".12" stroke="#efe6d4" stroke-opacity=".8"/></g></svg>
+ <h1 id="ttl">PPP.3D2EPS<span class="ver" id="verb">V 1.1</span></h1>
  <button class="ib" id="palBtn" aria-label="จานสีมาตรฐาน" title="จานสีมาตรฐาน CorelDRAW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.5-.9-2.5 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="10.5" r="1.2" fill="currentColor"/></svg></button>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
@@ -166,13 +166,21 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 <section class="screen on" id="home">
  <div class="hero">
   <svg class="art" viewBox="0 0 420 300" aria-hidden="true">
-   <rect x="40" y="30" width="110" height="240" rx="6" fill="#efe6d4" opacity=".1" stroke="#efe6d4" stroke-opacity=".3"/>
-   <rect x="58" y="50" width="74" height="60" rx="6" fill="none" stroke="#57d669" stroke-width="2.4"/>
-   <rect x="58" y="125" width="34" height="70" rx="5" fill="none" stroke="#57d669" stroke-width="2.4"/>
-   <path d="M168 150h40m-12-10 12 10-12 10" stroke="#ff8c00" stroke-width="3" fill="none"/>
-   <rect x="230" y="30" width="150" height="240" rx="6" fill="#efe6d4" opacity=".1" stroke="#efe6d4" stroke-opacity=".3"/>
-   <g fill="none" stroke="#57d669" stroke-width="2.4"><rect x="244" y="44" width="56" height="46" rx="5"/><rect x="310" y="44" width="56" height="46" rx="5"/><rect x="244" y="100" width="56" height="46" rx="5"/><rect x="310" y="100" width="56" height="46" rx="5"/>
-   <rect x="244" y="156" width="26" height="54" rx="4"/><rect x="276" y="156" width="26" height="54" rx="4"/><rect x="308" y="156" width="26" height="54" rx="4"/><rect x="340" y="156" width="26" height="54" rx="4"/></g>
+   <g transform="translate(-40 0)"><g stroke-linejoin="round" stroke-width="2.4">
+    <path d="M95 92 L160 58 L225 92 L160 126 Z" fill="#57d669" fill-opacity=".28" stroke="#57d669"/>
+    <path d="M95 92 L160 126 L160 214 L95 180 Z" fill="#57d669" fill-opacity=".14" stroke="#57d669"/>
+    <path d="M225 92 L160 126 L160 214 L225 180 Z" fill="#ff2b2b" fill-opacity=".14" stroke="#ff2b2b"/>
+    <path d="M110 110 L140 126 L140 160 L110 144 Z" fill="none" stroke="#efe6d4" stroke-opacity=".55" stroke-width="1.6"/>
+   </g>
+   <path d="M246 150h40m-12-10 12 10-12 10" stroke="#ff8c00" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g transform="translate(305 40)">
+    <path d="M0 40 L40 20 L110 55 L110 230 L70 250 L0 215 Z" fill="none"/>
+    <rect x="0" y="0" width="90" height="220" rx="5" fill="#efe6d4" fill-opacity=".14" stroke="#efe6d4" stroke-opacity=".45" stroke-width="1.6"/>
+    <g fill="none" stroke-width="2.2"><rect x="10" y="12" width="70" height="50" rx="4" stroke="#57d669"/><rect x="22" y="24" width="30" height="18" rx="3" stroke="#57d669" stroke-width="1.4"/>
+    <rect x="10" y="74" width="32" height="64" rx="4" stroke="#57d669"/><rect x="48" y="74" width="32" height="64" rx="4" stroke="#57d669"/>
+    <rect x="10" y="150" width="70" height="56" rx="4" stroke="#ff2b2b"/>
+    <g stroke="#8f6838" stroke-width="1.4"><path d="M14 166h62M14 174h62M14 182h62M14 190h62"/></g></g>
+   </g></g>
   </svg>
   <div class="co">พิพัฒนพงศ์การช่าง</div>
   <h2>แอพพลิเคชั่นแกะชิ้นงานจากโมเดล SolidWorks (STEP) แล้วจัดเรียงลงแผ่นตามมาตรฐานบริษัท</h2>
@@ -188,7 +196,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
    <div class="lg"><i style="background:#1971c2"></i><div><b>ระยะห่าง 15 มม.</b><span>ระหว่างชิ้นงาน และจากขอบแผ่น</span></div></div>
    <div class="lg"><i style="background:#ff0000"></i><div><b>ด้าน Chamfer (R45) 30 มม.</b><span>เฉพาะด้านที่มีเส้น R45 ทั้งถึงชิ้นอื่นและถึงขอบแผ่น · ชิ้น R45 รวมไว้ให้อยู่น้อยแผ่นที่สุด</span></div></div>
    <div class="lg"><i style="background:#ff8c00"></i><div><b>ย้าย + หมุนเท่านั้น</b><span>หมุนได้ 0 / 90 / 180 / 270° ไม่ mirror ไม่แก้รูปทรง · ชิ้นเล็กใส่ในช่องของชิ้นใหญ่ได้</span></div></div>
-   <div class="lg"><i style="background:#868e96"></i><div><b>ยังไม่รองรับชิ้นโค้ง</b><span>ชิ้นที่ไม่แบน (ดัดโค้ง) แอพพลิเคชั่นจะแจ้งและข้ามไป · ทำชิ้นโค้งด้วยวิธีเดิมก่อน</span></div></div>
+   <div class="lg"><i style="background:#8f6838"></i><div><b>ชิ้นโค้ง: คลี่ + เซาะร่อง</b><span>คลี่จากผิวนอก ร่องสีน้ำตาลห่าง 10 มม. เฉพาะช่วงโค้ง (ลึก = หนา − 2) หงายด้านในขึ้นเสมอ · ชิ้นที่โค้งสองทิศ (ทรงโดม) คลี่ไม่ได้ จะแจ้งและข้ามไป</span></div></div>
   </div>
  </div>
  <div class="sec">
@@ -247,7 +255,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 </div></div>
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script>
-const APP_VER='V 1.0';
+const APP_VER='V 1.1';
 const $=id=>document.getElementById(id);
 const WCOL={MDF6:'#57d669',MDF9:'#ff2b2b',PLY9:'#ff8c00',PLY5:'#ff00ff',MDF4:'#0a7db5','กระดาษอัด2.5':'#663333'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -305,7 +313,7 @@ function renderParts(){const el=$('partsBox');if(!STEP){el.innerHTML='';return}
  <p class="hint" style="margin:4px 0 8px">ตัวอักษรเรียงตามลำดับ body ในโมเดล ตั้งตรงตามชิ้นในโมเดล (ชิ้นที่วางนอน หัวตัวอักษรชี้ไปด้านหลัง) · แก้ทีละชิ้นได้ (เว้นว่าง = ไม่ใส่) · แตะแถวเพื่อดูชิ้นในภาพ</p>`;
  h+=`
  <div class="plist${STEP.text?'':' notxt'}"><table class="tb"><tr><th>ตัวอักษร</th><th>body</th><th>ขนาด (มม.)</th><th>ผิวโชว์</th></tr>${STEP.parts.map(p=>`<tr data-i="${p.i}" class="${STEP.sel===p.i?'cur':''}"><td><input class="lab" data-i="${p.i}" value="${esc(p.lab)}" maxlength="6"${locked?' disabled':''}></td><td><span class="sw" style="background:${p.color}"></span>${esc(p.name)}</td><td>${p.w} × ${p.h} · ${p.th}</td><td>${p.kerf?'<b class="kf" title="ชิ้นโค้ง คลี่แล้วเซาะร่อง — หงายด้านในขึ้นเสมอ">เซาะร่อง</b>':p.r45?'<b class="r45" title="หงายด้าน Chamfer ขึ้นตามโมเดล">R45</b>':`<button class="flip" data-i="${p.i}"${locked?' disabled':''} title="พลิกผิวโชว์">⇄ ${faceTxt(p)}${p.amb?' ❓':''}</button>`}</td></tr>`).join('')}</table></div>
- <div class="all">${locked?`<button class="btn" id="editParts">แก้ชนิดไม้ / ตัวอักษร</button>`:`<button class="btn pri" id="goParts">ยืนยัน แล้วคำนวณจำนวนชุด</button>`}<button class="btn" id="saveOne">บันทึก DXF แยกชิ้น (.zip)</button></div></div>`;
+ <div class="all">${locked?`<button class="btn" id="editParts">แก้ชนิดไม้ / ตัวอักษร</button>`:`<button class="btn pri" id="goParts">ยืนยัน แล้วจัดลงแผ่นไม้</button>`}<button class="btn" id="saveOne">บันทึก DXF แยกชิ้น (.zip)</button></div></div>`;
  el.innerHTML=h;
  if($('mode'))$('mode').onchange=e=>{STEP.mode=e.target.value;renderParts();drawParts()};
  if($('useTxt'))$('useTxt').onchange=e=>{STEP.text=e.target.checked;renderParts();drawParts()};
@@ -423,9 +431,10 @@ function draw(){const dpr=devicePixelRatio||1;cv.width=cv.clientWidth*dpr;cv.hei
  if(P.all){P.all.forEach(o=>drawOne(o.pv,o.x,`แผ่น ${o.s.no} · ${woodTxt(o.s.wood)}${o.s.cham?' · R45':''}${o.s.count>1?` · ตัด ${o.s.count}`:''}`,o.i===CURS));return}
  if(!P.parts){ctx.fillStyle='#efe6d4';ctx.strokeStyle='#5c564c';ctx.lineWidth=1;ctx.fillRect(X(0),Y(P.H),P.W*view.s,P.H*view.s);ctx.strokeRect(X(0),Y(P.H),P.W*view.s,P.H*view.s)}
  const by={};P.d.forEach(o=>(by[o.c]=by[o.c]||[]).push(o.p));
- for(const c in by){ctx.strokeStyle=c.toLowerCase()==='#ffff00'?'#c9a600':c;ctx.lineWidth=c==='#FF0000'||c==='#000000'?1.6:1.1;ctx.beginPath();for(const a of by[c]){ctx.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)ctx.lineTo(X(a[i]),Y(a[i+1]))}ctx.stroke()}
+ const dark=P.parts&&matchMedia('(prefers-color-scheme: dark)').matches;
+ for(const c in by){ctx.strokeStyle=c.toLowerCase()==='#ffff00'?'#c9a600':(dark&&c==='#000000'?'#e9ecef':c);ctx.lineWidth=c==='#FF0000'||c==='#000000'?1.6:1.1;ctx.beginPath();for(const a of by[c]){ctx.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)ctx.lineTo(X(a[i]),Y(a[i+1]))}ctx.stroke()}
  ctx.fillStyle='#2b2f34';ctx.font='12px "IBM Plex Sans Thai",sans-serif';
- if(P.parts){ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';P.parts.forEach(o=>{ctx.fillStyle=STEP.sel===o.p.i?'#ff8c00':'#2b2f34';ctx.fillText((STEP.text?(o.p.lab||'–'):'')+(o.p.kerf?' เซาะร่อง':o.p.r45?' R45':' · '+faceTxt(o.p))+(o.p.amb?' ❓':''),X(o.x)+2,Y(o.y+o.p.h)-5)})}
+ if(P.parts){const ink=getComputedStyle(document.body).color;ctx.font='600 12px "IBM Plex Sans Thai",sans-serif';P.parts.forEach(o=>{ctx.fillStyle=STEP.sel===o.p.i?'#ff8c00':ink;ctx.fillText((STEP.text?(o.p.lab||'–'):'')+(o.p.kerf?' เซาะร่อง':o.p.r45?' R45':' · '+faceTxt(o.p))+(o.p.amb?' ❓':''),X(o.x)+2,Y(o.y+o.p.h)-5)})}
  else ctx.fillText('0,0',X(0)+3,Y(0)-4)}
 $('fit').onclick=()=>{fit();draw()};
 $('allS').onclick=()=>{ALL=!ALL;$('allS').classList.toggle('on',ALL);drawSheet()};
