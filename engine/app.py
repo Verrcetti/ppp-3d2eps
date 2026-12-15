@@ -1,0 +1,169 @@
+"""PPP.Mass entry points for the app (Pyodide worker)."""
+import json, math, numpy as np
+import mass, check_mass
+
+_S = {}
+
+def _j(o): return json.dumps(o, ensure_ascii=False, separators=(',', ':'))
+
+def open_job(data, fname):
+    try:
+        J = mass.open_job(bytes(data), fname)
+        if not J['mats']: return _j(dict(ok=False, error='ไม่พบชิ้นงานในไฟล์'))
+        _S.clear(); _S['job'] = J
+        mats = []
+        for w, m in J['mats'].items():
+            area = sum(p['area'] for p in m['parts'])
+            mats.append(dict(wood=w, wood_txt=mass.WOODTXT(w), thick=m['thick'], sheets=len(m['sheets']), parts=len(m['parts']),
+                             cham=sum(1 for p in m['parts'] if p['has_r45']), colors=sorted(m['colors']),
+                             util=round(100 * area / (len(m['sheets']) * mass.SW * mass.SH), 1)))
+        return _j(dict(ok=True, base=J['base'], mats=mats, notes=J['notes']))
+    except ValueError as e:
+        return _j(dict(ok=False, error=str(e)))
+
+def table_row(n):
+    J = _S['job']; P = mass.plan(J, int(n), full=False)
+    tot = sum(p['nsheets'] for p in P)
+    area = sum(sum(q['area'] for q in J['mats'][p['wood']]['parts']) * int(n) for p in P)
+    return _j(dict(n=int(n), total=tot, util=round(100 * area / (tot * mass.SW * mass.SH), 1),
+                   per=[dict(wood=p['wood'], nsheets=p['nsheets'], util=round(100 * p['util'], 1)) for p in P]))
+
+def _pv(items, W, H):
+    out = []
+    for it in items:
+        p = np.asarray(it['pts'])
+        if len(p) > 300:                        # thin for the screen but keep both ends (striding dropped the last stretch)
+            from shapely.geometry import LineString
+            tol = 0.1
+            while True:
+                q = np.asarray(LineString(p).simplify(tol, preserve_topology=False).coords)
+                if len(q) <= 300 or tol > 2: break
+                tol *= 2
+            p = q
+        out.append(dict(c=it['rgb'] or '#000000', p=np.round(p, 1).ravel().tolist()))
+    return dict(W=W, H=H, d=out)
+
+def make(n):
+    try:
+        J = _S['job']; n = int(n)
+        P = mass.plan(J, n, full=True)
+        data, frames = mass.write_eps(J, P, n)
+        R = check_mass.check(J, P, data, n)
+        _S['eps'] = data
+        sheets = []; num = 0
+        for p in P:
+            for s in p['sheets']:
+                num += 1
+                items = mass.sheet_items(s)
+                W, H = (s['src']['W'], s['src']['H']) if s['kind'] == 'orig' else (mass.SW, mass.SH)
+                sheets.append(dict(no=num, wood=p['wood'], wood_txt=mass.WOODTXT(p['wood']), count=s['count'], cham=s['cham'],
+                                   kind=s['kind'], util=round(100 * s['area'] / (W * H), 1),
+                                   parts=(len(s['place']) if s['kind'] == 'new' else sum(1 for q in J['mats'][p['wood']]['parts'] if q['sheet'] == s['src']['index'])),
+                                   pv=_pv(items, W, H)))
+        mats = [dict(wood=p['wood'], wood_txt=mass.WOODTXT(p['wood']), nsheets=p['nsheets'], orig=p['orig'], kept=p['kept'],
+                     util=round(100 * p['util'], 1), parts=p['nparts']) for p in P]
+        return _j(dict(ok=not R['errors'], n=n, mats=mats, sheets=sheets, errors=R['errors'], notes=R['notes'],
+                       total=sum(p['nsheets'] for p in P), size=len(data)))
+    except ValueError as e:
+        return _j(dict(ok=False, error=str(e), errors=[str(e)]))
+    except Exception as e:                      # geometry library hiccup: report instead of crashing the worker
+        msg = 'คำนวณไม่สำเร็จ (' + type(e).__name__ + ') — ลองจำนวนชุดอื่น หรือส่งไฟล์ให้ผู้ดูแลตรวจ'
+        return _j(dict(ok=False, error=msg, errors=[msg]))
+
+def last_eps():
+    return _S.get('eps', b'')
+
+# ================================================================ PPP.Flat: STEP -> one set -> (Mass engine)
+import flat2, label as labelmod, toeps, dxfw, eps as epsmod, io, zipfile, os, re
+_G = None
+def _glyphs():
+    global _G
+    if _G is None:
+        raw = json.load(open(os.path.join(os.path.dirname(__file__), 'glyphs.json')))
+        _G = {k: dict(w=v['w'], strokes=[np.array(s).reshape(-1, 2) for s in v['s']]) for k, v in raw.items()}
+    return _G
+
+def _rgb(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
+def _wood(p):
+    w = epsmod.guess_wood(_rgb(p['color'])) if p['color'] else None
+    return (w[0], w[1]) if w else (None, None)
+
+def _thin_list(p, cap=200):
+    from shapely.geometry import LineString
+    p = np.asarray(p)
+    if len(p) > cap:
+        tol = 0.2
+        while True:
+            q = np.asarray(LineString(p).simplify(tol, preserve_topology=False).coords)
+            if len(q) <= cap or tol > 4: break
+            tol *= 2
+        p = q
+    return np.round(p, 1).ravel().tolist()
+
+STD = {'MDF6': '#57D669', 'MDF4': '#0A7DB5', 'MDF9': '#FF0000', 'PLY9': '#FF8C00', 'PLY5': '#FF00FF', 'กระดาษอัด2.5': '#663333'}
+
+def open_step(data, fname):
+    try:
+        text = bytes(data).decode('latin-1')
+        if 'ISO-10303-21' not in text[:200]: return _j(dict(ok=False, error='ไฟล์นี้ไม่ใช่ STEP (.step / .stp)'))
+        parts, errs = flat2.read(text)
+        _S.clear(); _S['name'] = re.sub(r'\.(step|stp)$', '', fname, flags=re.I)
+        ok, skip = [], []
+        for p in parts:
+            if not p['flat']: skip.append(dict(name=p['name'], why='ชิ้นโค้ง/ไม่แบน — ยังคลี่ในแอพพลิเคชั่นไม่ได้')); continue
+            if not p['color']: p['color'] = '#808080'
+            w, t = _wood(p); p['wood'], p['wthick'] = w, t; p['red'] = w == 'MDF9'
+            ok.append(p)
+        for n, e in errs: skip.append(dict(name=n, why='อ่านไม่ได้: ' + e))
+        _S['parts'] = ok
+        rows = []
+        for i, p in enumerate(ok):
+            warn = None
+            if p['wood'] is None: warn = 'สีนี้ไม่อยู่ในมาตรฐาน — ไม่รู้ว่าเป็นไม้อะไร'
+            elif p['wthick'] and abs(p['wthick'] - p['th']) > 0.6: warn = f'สีบอก {p["wood"]} ({p["wthick"]:g} มม.) แต่ชิ้นหนา {p["th"]:g} มม.'
+            outline = [_thin_list(L['pts']) for L in p['loops']]
+            rows.append(dict(i=i, name=p['name'], color=p['color'], wood=p['wood'], th=p['th'], r45=p['chamfer'],
+                             w=round(p['size'][0], 1), h=round(p['size'][1], 1), warn=warn, pv=outline,
+                             cham=[_thin_list(c['pts']) for c in p['cham']]))
+        if not ok: return _j(dict(ok=False, error='ไม่พบชิ้นงานแบนในไฟล์', skip=skip))
+        return _j(dict(ok=True, name=_S['name'], parts=rows, skip=skip))
+    except Exception as e:
+        return _j(dict(ok=False, error='อ่านไฟล์ STEP ไม่ได้ (' + type(e).__name__ + ': ' + str(e)[:120] + ')'))
+
+def set_labels(js):
+    """js: {"labels":[text or "" per part]} -> place labels, build the one-set EPS and open it as a Mass job"""
+    try:
+        q = json.loads(js); L = q['labels']; G = _glyphs(); miss = []
+        woods = q.get('woods') or {}
+        for p in _S['parts']:                      # chosen wood -> standard colour of that wood (company palette)
+            w = woods.get(p['color'])
+            p['out_color'] = STD.get(w, p['color']) if w else p['color']
+            p['red'] = (w or p['wood']) == 'MDF9'
+        for p, t in zip(_S['parts'], L):
+            t = re.sub(r'[^A-Z0-9]', '', (t or '').upper())
+            p['label'] = t; p['lab'] = None
+            if t:
+                s, h, rot = labelmod.place(p, G, t)
+                if s is None: miss.append(p['name'])
+                p['lab'] = s
+        data = toeps.build(_S['parts'], _S['name'])
+        _S['one'] = data
+        J = mass.open_job(data, _S['name'] + '.eps')
+        for m in J['mats'].values(): m['sheets'] = m['sheets'] * 999       # one part per input frame: always repack
+        _S['job'] = J
+        mats = [dict(wood=w, wood_txt=mass.WOODTXT(w), thick=m['thick'], parts=len(m['parts']),
+                     cham=sum(1 for p in m['parts'] if p['has_r45']), colors=sorted(m['colors'])) for w, m in J['mats'].items()]
+        return _j(dict(ok=True, base=J['base'], mats=mats, nolabel=miss))
+    except Exception as e:
+        return _j(dict(ok=False, error='จัดเตรียมชิ้นงานไม่สำเร็จ (' + type(e).__name__ + ': ' + str(e)[:120] + ')'))
+
+def dxf_zip():
+    b = io.BytesIO(); z = zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED)
+    for p in _S['parts']:
+        nm = re.sub(r'[^A-Za-z0-9 ._-]', '_', p['name'])
+        fn = (p['label'] + ' ' if p.get('label') else '') + nm + (' R45' if p['chamfer'] else '') + '.dxf'
+        z.writestr(fn, dxfw.part_dxf(p))
+    z.close(); return b.getvalue()
+
+def one_set_eps(): return _S.get('one', b'')
