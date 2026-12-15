@@ -35,8 +35,15 @@ def body_part(M, body, side=1):
     allv = np.vstack([e[0] for f in F for L in f['loops'] for e in L['edges']])
     h = d0 - allv @ n
     flat = bool(h.min() > -0.02 and h.max() < th + 0.02) and th <= 30      # a board is never thicker than 30 mm
+    thick_warn = None
+    if not flat and th <= 30 and h.min() > -0.02 and h.max() < th + 1.0:
+        # wedge-shaped board (faces not quite parallel, a model problem): no real curved skin -> treat as flat, warn
+        npl = [f for f in F if f['surf']['type'] != 'PLANE']
+        skin_np = [f for f in npl if float(np.linalg.norm(np.ptp(np.vstack([e[0] for L in f['loops'] for e in L['edges']]), 0))) > max(60.0, 6 * th)]
+        if not skin_np:
+            thick_warn = (round(float(th), 2), round(float(h.max()), 2)); th = float(h.max()); flat = True
     if not flat:
-        return curved_part(M, body, F, _skin_thickness(PL))
+        return curved_part(M, body, F, _skin_thickness(PL, F))
     tilted = any((f['surf']['type'] == 'PLANE' and 0.05 < abs(f['surf']['n'] @ n) < 0.95) or f['surf']['type'] == 'CONICAL' for f in F)
     is_ch = (wide['area'] - sum(f['area'] for f in narrow_all) > 20) and tilted
     up = -n if is_ch else side * n
@@ -93,7 +100,7 @@ def body_part(M, body, side=1):
     ld = np.array([dirm @ U, dirm @ V]); ld = ld / (np.linalg.norm(ld) or 1)
     return dict(name=body['name'], color=col, n=n, up=up, centroid=allv.mean(0), lab_dir=ld, th=round(th, 2), chamfer=is_ch, cham=cham, loops=loops,
                 cham_outer=any(c['outer'] for c in cham), area=wide['area'], area2d=a2,
-                size=(allp.max(0) - mn).round(3).tolist(), flat=flat)
+                size=(allp.max(0) - mn).round(3).tolist(), flat=flat, thick_warn=thick_warn)
 
 def read(text):
     M = stepread.Model(text); out = []; errs = []
@@ -117,13 +124,24 @@ def curved_part(M, body, F, th):
                 kerf=u['kerf'], bends=len(u['bends']), area=u['area'], area2d=u['area'], size=u['size'], flat=True, curved=True,
                 n=u['axis'], up=u['axis'], centroid=allv.mean(0), lab_dir=u['lab_dir'], len_err=u['len_err'])
 
-def _skin_thickness(PL):
-    """thickness of a bent board: closest pair of opposite parallel planes of real size"""
+def _skin_thickness(PL, F=None):
+    """thickness of a bent board: closest pair of opposite parallel planes of real size (never > 30 mm);
+    a strip curved along its whole length has only its end caps flat -> measure between the curved skins"""
     big = sum(f['area'] for f in PL); best = None
     for i, f in enumerate(PL):
         for g in PL[i + 1:]:
             if f['surf']['n'] @ g['surf']['n'] > -0.999 or min(f['area'], g['area']) < 0.02 * big: continue
             d = abs(f['surf']['n'] @ (f['surf']['o'] - g['surf']['o']))
-            if d > 0.3 and (best is None or d < best): best = d
+            if 0.3 < d <= 30 and (best is None or d < best): best = d
+    if best is None and F:
+        pts = lambda f: np.vstack([e[0] for L in f['loops'] for e in L['edges']])
+        NP = [(f, pts(f)) for f in F if f['surf']['type'] != 'PLANE']
+        NP = sorted(NP, key=lambda x: -float(np.linalg.norm(np.ptp(x[1], 0))))[:4]
+        for i, (f, A) in enumerate(NP):
+            for g, Bp in NP[i + 1:]:
+                a = A[::max(1, len(A) // 200)]; b = Bp[::max(1, len(Bp) // 3000)]
+                d = float(np.median(np.sqrt(((a[:, None, :] - b[None, :, :]) ** 2).sum(-1)).min(1)))
+                if 0.3 < d <= 30 and (best is None or d < best): best = d
+        if best is not None: best = round(best, 2)
     if best is None: raise ValueError('หาความหนาไม่เจอ')
     return best

@@ -131,7 +131,7 @@ def open_step(data, fname):
             elif p['wthick'] and abs(p['wthick'] - p['th']) > 0.6: warn = f'สีบอก {p["wood"]} ({p["wthick"]:g} มม.) แต่ชิ้นหนา {p["th"]:g} มม.'
             outline = [_thin_list(L['pts']) for L in p['loops']]
             rows.append(dict(i=i, name=p['name'], color=p['color'], wood=p['wood'], th=p['th'], r45=p['chamfer'], kerf=bool(p.get('curved')), out=p['out_side'], amb=p['amb'],
-                             w=round(p['size'][0], 1), h=round(p['size'][1], 1), warn=warn, pv=outline,
+                             w=round(p['size'][0], 1), h=round(p['size'][1], 1), warn=warn, pv=outline, bad=p.get('thick_warn'),
                              cham=[_thin_list(c['pts']) for c in p['cham']], kf=[_thin_list(k) for k in p.get('kerf', [])]))
         if not ok: return _j(dict(ok=False, error='ไม่พบชิ้นงานแบนในไฟล์', skip=skip))
         return _j(dict(ok=True, name=_S['name'], parts=rows, skip=skip))
