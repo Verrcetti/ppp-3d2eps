@@ -139,6 +139,26 @@ def unroll(M, body, th):
     c0 = max(bent, key=lambda c: c['c'].length)
     sib = [c for ch in slabs if c0 in ch for c in ch if c is not c0 and abs(c['c'].distance(c0['c']) - th) < 0.3]
     seed = c0 if not sib or c0['c'].length >= sib[0]['c'].length else sib[0]
+    # outer skin = the larger radius of a bend, never just the longer chain (22/12/2569: a strip with tenons at
+    # its ends had its inner face run unbroken, so the inner skin R60 was unrolled instead of the outer R66)
+    def crad(fid):
+        f = byid[fid]
+        if f['surf']['type'] != 'CYLINDRICAL': return None
+        try: return float(M.get(M.get(('#', fid))[1][2])[1][2])
+        except Exception: return None
+    def coaxial(f1, f2):
+        s1, s2 = byid[f1]['surf'], byid[f2]['surf']
+        if abs(abs(s1['axis'] @ s2['axis']) - 1) > 1e-4: return False
+        d = s2['o'] - s1['o']; return np.linalg.norm(d - (d @ s1['axis']) * s1['axis']) < 0.05
+    cyl = [f['id'] for f in F if crad(f['id']) is not None]
+    def partner(fid):                                 # the face of the same bend one thickness further out
+        r = crad(fid)
+        return next((g for g in cyl if abs(crad(g) - (r + th)) < 0.2 and coaxial(fid, g)), None)
+    inner = [(fid, partner(fid)) for fid in seed['on'] if fid in cyl]
+    if inner and all(p is not None for _, p in inner):
+        outer_ids = {p for _, p in inner}
+        cand = [c for c in bent if outer_ids & set(c['on'])]
+        if cand: seed = max(cand, key=lambda c: (len(outer_ids & set(c['on'])), c['c'].length))
     par = {}                                          # fid -> (s at section start, sign)
     def assign(ch, off, sign):
         for fid in ch['on']:
@@ -239,6 +259,7 @@ def unroll(M, body, th):
         g = next((g for g in groups if s0 < g['s1'] - 0.5 and s1 > g['s0'] + 0.5), None)     # overlapping bends: one grid
         if g: g['x'].append((x0, x1)); g['f'].append(fid); g['s0'] = min(g['s0'], s0); g['s1'] = max(g['s1'], s1)
         else: groups.append(dict(s0=s0, s1=s1, x=[(x0, x1)], f=[fid]))
+    skin_inner = any(partner(f) is not None for g in groups for f in g['f'] if f in cyl)   # still on an inner bend face -> length wrong
     kerf = []
     for g in groups:
         Lb = g['s1'] - g['s0']; k = int(Lb // KERF)
@@ -263,7 +284,7 @@ def unroll(M, body, th):
         if mirror: ld[0] = -ld[0]
         ld = ld / (np.linalg.norm(ld) or 1)
     return dict(loops=polys, kerf=kerf, bends=bends, axis=a, mirror=mirror, slabs=len(slabs), skin=len(skin),
-                size=(allp.max(0) - mn).round(3).tolist(), area=mat.area, len_err=len_err, maxdev=maxdev, lab_dir=ld)
+                size=(allp.max(0) - mn).round(3).tolist(), area=mat.area, len_err=len_err, maxdev=maxdev, lab_dir=ld, skin_inner=skin_inner)
 
 def _extend(PL, flats, th):
     """add short flat pieces that continue the outer skin past its ends (not end faces across the thickness)"""

@@ -122,7 +122,7 @@ def curved_part(M, body, F, th):
     allv = np.vstack([e[0] for f in F for L in f['loops'] for e in L['edges']])
     return dict(name=body['name'], color=col, th=round(th, 2), chamfer=False, cham=[], cham_outer=False, loops=loops,
                 kerf=u['kerf'], bends=len(u['bends']), area=u['area'], area2d=u['area'], size=u['size'], flat=True, curved=True,
-                n=u['axis'], up=u['axis'], centroid=allv.mean(0), lab_dir=u['lab_dir'], len_err=u['len_err'])
+                n=u['axis'], up=u['axis'], centroid=allv.mean(0), lab_dir=u['lab_dir'], len_err=u['len_err'], skin_inner=u.get('skin_inner', False))
 
 def _skin_thickness(PL, F=None):
     """thickness of a bent board: closest pair of opposite parallel planes of real size (never > 30 mm);

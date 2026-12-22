@@ -163,7 +163,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><g stroke-linejoin="round" stroke-width="1.6"><path d="M16 5 L26 10.5 L16 16 L6 10.5 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00"/><path d="M6 10.5 L16 16 L16 27 L6 21.5 Z" fill="#ff8c00" fill-opacity=".15" stroke="#ff8c00"/><path d="M26 10.5 L16 16 L16 27 L26 21.5 Z" fill="#efe6d4" fill-opacity=".12" stroke="#efe6d4" stroke-opacity=".8"/></g></svg>
- <h1 id="ttl">PPP.3D2EPS<span class="ver" id="verb">V 1.6</span></h1>
+ <h1 id="ttl">PPP.3D2EPS<span class="ver" id="verb">V 1.7</span></h1>
  <button class="ib" id="palBtn" aria-label="จานสีมาตรฐาน" title="จานสีมาตรฐาน CorelDRAW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.5-.9-2.5 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="10.5" r="1.2" fill="currentColor"/></svg></button>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
@@ -262,7 +262,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 </div></div>
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script>
-const APP_VER='V 1.6';
+const APP_VER='V 1.7';
 const $=id=>document.getElementById(id);
 const WCOL={MDF6:'#57d669',MDF9:'#ff2b2b',PLY9:'#ff8c00',PLY5:'#ff00ff',MDF4:'#0a7db5','กระดาษอัด2.5':'#663333'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -307,12 +307,14 @@ const sideOf=p=>(p.r45||p.kerf)?1:(STEP.mode==='out'?p.out:-p.out)*(p.flip?-1:1)
 const faceTxt=p=>((STEP.mode==='out')!==p.flip)?'ด้านนอก':'ด้านใน';
 function groupWarn(c){const g=STEP.groups[c],w=STEP.woods[c];if(!w)return 'สีนี้ไม่อยู่ในมาตรฐาน — เลือกชนิดไม้';
  const ths=[...new Set(g.map(p=>p.th))];const bad=ths.filter(t=>Math.abs(t-WTH[w])>0.6);return bad.length?`ไม้ ${woodTxt(w)} หนา ${WTH[w]} มม. แต่ชิ้นในโมเดลหนา ${bad.join(', ')} มม. — ตรวจชนิดไม้`:''}
-function needAck(){return (STEP.skip.length&&!STEP.skipOk)||(STEP.parts.some(p=>p.bad)&&!STEP.badOk)}
+function needAck(){return STEP.parts.some(p=>p.inner)||(STEP.skip.length&&!STEP.skipOk)||(STEP.parts.some(p=>p.bad)&&!STEP.badOk)}
 function renderParts(){const el=$('partsBox');if(!STEP){el.innerHTML='';return}
  const locked=!!JOB;
  let h=`<div class="sheet"><h4>ชิ้นงานในโมเดล ${STEP.parts.length} ชิ้น${STEP.skip.length?` · ข้าม ${STEP.skip.length} ชิ้น`:''}</h4>`;
  if(STEP.skip.length)h+=`<div class="skipw" role="alert"><div class="sh"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2z" fill="#ffd60a" stroke="#7a5b00" stroke-width="1"/><path d="M12 9v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="#1a1a1a"/></svg>มีชิ้นที่แอพพลิเคชั่นข้าม ${STEP.skip.length} ชิ้น</div><div class="sub">ชิ้นเหล่านี้จะไม่อยู่ในไฟล์ที่ได้ ต้องทำเอง</div>${STEP.skip.map(x=>`<div class="si"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2z" fill="#ffd60a" stroke="#7a5b00" stroke-width="1"/><path d="M12 9v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="#1a1a1a"/></svg><span><b>${esc(x.name)}</b><small>${esc(x.why)}</small></span></div>`).join('')}</div>`;
  const BAD=STEP.parts.filter(p=>p.bad);
+ const INN=STEP.parts.filter(p=>p.inner);
+ if(INN.length)h+=`<div class="skipw" role="alert"><div class="sh"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2z" fill="#ffd60a" stroke="#7a5b00" stroke-width="1"/><path d="M12 9v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="#1a1a1a"/></svg>คลี่ชิ้นโค้งไม่ถูก ${INN.length} ชิ้น — บันทึกไม่ได้</div><div class="sub">แอพพลิเคชั่นคลี่ได้จากผิวในของส่วนโค้ง ความยาวจะสั้นกว่าจริง · ตามมาตรฐานต้องคลี่จากผิวนอก ส่งไฟล์ STEP นี้ให้ตรวจ</div>${INN.map(p=>`<div class="si"><span><b>${esc(p.lab||'')} · ${esc(p.name)}</b></span></div>`).join('')}</div>`;
  if(BAD.length)h+=`<div class="skipw" role="alert"><div class="sh"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2z" fill="#ffd60a" stroke="#7a5b00" stroke-width="1"/><path d="M12 9v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="#1a1a1a"/></svg>โมเดลมีปัญหา ${BAD.length} ชิ้น</div><div class="sub">ความหนาไม่เท่ากันทั้งแผ่น ควรแก้ในโมเดล · แอพพลิเคชั่นใช้ผิวที่กว้างที่สุดและความหนามากสุดไปก่อน</div>${BAD.map(p=>`<div class="si"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2z" fill="#ffd60a" stroke="#7a5b00" stroke-width="1"/><path d="M12 9v5" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.4" fill="#1a1a1a"/></svg><span><b>${esc(p.lab||'')} · ${esc(p.name)}</b><small>หนา ${p.bad[0]} ถึง ${p.bad[1]} มม. — ผิวหน้ากับผิวหลังไม่ขนานกัน</small></span></div>`).join('')}</div>`;
  h+=`<table class="tb"><tr><th>สีในโมเดล</th><th>ชิ้น</th><th>หนา</th><th>ชนิดไม้</th></tr>${Object.keys(STEP.groups).map(c=>{const g=STEP.groups[c],w=groupWarn(c);
   return `<tr><td><span class="sw" style="background:${c}"></span>${c}</td><td>${g.length}</td><td>${[...new Set(g.map(p=>p.th))].join(', ')}</td><td><select class="wsel" data-c="${c}"${locked?' disabled':''}><option value="">— เลือก —</option>${WOODS.map(x=>`<option value="${x}"${STEP.woods[c]===x?' selected':''}>${woodTxt(x)}</option>`).join('')}</select></td></tr>${w?`<tr><td colspan="4" class="ask1">❓ ${esc(w)}</td></tr>`:''}`}).join('')}</table>`;
@@ -350,7 +352,7 @@ async function confirmParts(){try{const r=await prepare();if(!r)return;
   const m=await call({t:'make',n:1});busy();if(m.error&&!m.sheets){showMsg('จัดเรียงไม่ได้: '+m.error);return}
   RES=m;CURS=0;ALL=true;$('allS').classList.add('on');renderResult();drawSheet()
  }catch(e){busy();showMsg('ทำไม่ได้: '+e.message)}}
-async function saveDxf(){try{if(!JOB){const r=await prepare();if(!r)return}
+async function saveDxf(){if(STEP.parts.some(p=>p.inner)){showMsg('มีชิ้นโค้งที่คลี่ไม่ถูก — บันทึกไม่ได้');return}try{if(!JOB){const r=await prepare();if(!r)return}
   const buf=await call({t:'dxf'});const name=STEP.name+' DXF.zip';const blob=new Blob([buf],{type:'application/zip'});
   download(blob,name);logSave(name,'Downloads')}catch(e){busy();showMsg('บันทึก DXF ไม่ได้: '+e.message)}}
 /* parts preview: every part in a row by colour group */
