@@ -212,6 +212,43 @@ def maxrects_layout(parts, n, tries):
         out.append(dict(place=pl, area=b.area, cham=b.cham))
     return out
 
+def strip_layout(parts, n, vertical=True):
+    """long parts stood up in columns from the left edge (vertical) or laid in rows from the bottom edge,
+    tallest first, first column that still has room (user 22/12/2569: strips packed tight to one edge,
+    short ones stacked end to end, so the rest of the board stays one big offcut)"""
+    W, H = SW - 2 * INSET, SH - 2 * INSET
+    L, S = (W, H) if vertical else (H, W)            # across the columns / along a column
+    items = []
+    for c in range(n):
+        for p in parts:
+            fps = [footprint(p, r) for r in (0, 90, 180, 270)]
+            fps = [f for f in fps if f['w'] <= W + 1e-9 and f['h'] <= H + 1e-9]
+            if not fps: return None
+            along = (lambda f: f['h']) if vertical else (lambda f: f['w'])
+            fp = max(fps, key=lambda f: (along(f) - (f['w'] + f['h'] - along(f)), -f['rot']))   # long side along the column
+            items.append((p, fp))
+    span = lambda fp: fp['w'] if vertical else fp['h']   # width of the column the part needs
+    ln = lambda fp: fp['h'] if vertical else fp['w']
+    items.sort(key=lambda t: (not t[0]['has_r45'], -ln(t[1]), -span(t[1])))
+    bins = []                                         # each: dict(cols=[[x0, width, used]], place, area, cham)
+    for p, fp in items:
+        done = False
+        for b in bins:
+            for col in b['cols']:
+                if span(fp) <= col[1] + 1e-9 and col[2] + ln(fp) <= S + 1e-9:
+                    pos = (col[0], col[2]); col[2] += ln(fp); done = True; break
+            if not done:
+                x0 = sum(c[1] for c in b['cols'])
+                if x0 + span(fp) <= L + 1e-9 and ln(fp) <= S + 1e-9:
+                    b['cols'].append([x0, span(fp), ln(fp)]); pos = (x0, 0.0); done = True
+            if done: break
+        if not done:
+            b = dict(cols=[[0.0, span(fp), ln(fp)]], place=[], area=0.0, cham=False); bins.append(b); pos = (0.0, 0.0)
+        x, y = pos if vertical else (pos[1], pos[0])
+        dx = INSET + x + fp['inf'][0] - fp['lo'][0]; dy = INSET + y + fp['inf'][1] - fp['lo'][1]
+        b['place'].append((p, fp['rot'], dx, dy)); b['area'] += p['area']; b['cham'] = b['cham'] or p['has_r45']
+    return [dict(place=b['place'], area=b['area'], cham=b['cham']) for b in bins]
+
 def raster_layouts(parts, n, combos, cell=5.0, window=None):
     import raster
     res = []
@@ -238,18 +275,47 @@ def best_layout(parts, n, full=True, budget=15.0):
     import time
     t0 = time.time()
     cands = [maxrects_layout(parts, n, 40 if full else 12)]
+    cands += [L for L in (strip_layout(parts, n, v) for v in (True, False)) if L]
     if full:
-        for combo in FULL:                                   # stop trying more orders once the time budget is used
+        for i, combo in enumerate(FULL):                     # stop trying more orders once the time budget is used
             cands += raster_layouts(parts, n, [combo], 5.0)
+            if i == 0: t0 = time.time()                      # the first run also builds the part masks (slow, cached): not counted
             if time.time() - t0 > budget: break
     else:
         cands += raster_layouts(parts, n, QUICK, 10.0, window=3)
     def env(b):                                   # area of the box around the placed parts (smaller = packed into one corner)
         P = np.vstack([rot_pts(p['outline'], rot) + [dx, dy] for p, rot, dx, dy in b['place']])
         return float(np.ptp(P[:, 0]) * np.ptp(P[:, 1]) + P[:, 0].min() * 50 + P[:, 1].min() * 50)
-    # fewest boards, fewest R45 boards, then the most compact layout: the offcut stays one big piece
-    def score(L): return (len(L), sum(1 for b in L if b['cham']), round(sum(env(b) for b in L)))
+    # fewest boards, fewest R45 boards, then the biggest usable offcut (largest empty rectangle left on the boards —
+    # user 21/12/2569: keep the spare wood as one piece to cut other work from), then the most compact layout
+    def score(L): return (len(L), sum(1 for b in L if b['cham']), -round(sum(offcut(b)[0] for b in L) / 1e4), round(sum(env(b) for b in L)))
     return min(cands, key=score)
+
+def offcut(b, cell=10.0):
+    """largest empty rectangle on a board (mm², (x, y, w, h)), keeping the cutting gap from every part and the board edge"""
+    if '_off' in b: return b['_off']
+    nx, ny = int(SW // cell), int(SH // cell)
+    xs = (np.arange(nx) + 0.5) * cell; ys = (np.arange(ny) + 0.5) * cell
+    gx, gy = np.meshgrid(xs, ys)
+    occ = (gx < GAP) | (gx > SW - GAP) | (gy < GAP) | (gy > SH - GAP)
+    for p, rot, dx, dy in b['place']:
+        pg = Polygon(rot_pts(p['outline'], rot) + [dx, dy]).buffer(GAP, join_style=2)
+        x0, y0, x1, y1 = pg.bounds
+        m = (gx >= x0) & (gx <= x1) & (gy >= y0) & (gy <= y1)
+        if m.any(): occ[m] |= shapely.contains_xy(pg, gx[m], gy[m])
+    h = np.zeros(nx, int); best = (0, None)
+    for r in range(ny):                          # largest rectangle in a histogram, row by row
+        h = np.where(occ[r], 0, h + 1); st = []
+        for c in range(nx + 1):
+            v = h[c] if c < nx else 0; start = c
+            while st and st[-1][1] >= v:
+                s0, hv = st.pop(); a = hv * (c - s0)
+                if a > best[0]: best = (a, (s0, r - hv + 1, c - s0, hv))
+                start = s0
+            st.append((start, v))
+    a, q = best
+    b['_off'] = (a * cell * cell, None if q is None else tuple(v * cell for v in q))
+    return b['_off']
 
 def plan(job, n, full=True):
     """pack every wood for n sets. Keeps the original layout (repeated n times) when it is not worse."""
