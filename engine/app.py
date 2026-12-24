@@ -65,7 +65,10 @@ def make(n):
         return _j(dict(ok=not R['errors'], n=n, mats=mats, sheets=sheets, errors=R['errors'], notes=R['notes'],
                        total=sum(p['nsheets'] for p in P), size=len(data)))
     except ValueError as e:
-        return _j(dict(ok=False, error=str(e), errors=[str(e)]))
+        s = str(e)
+        for k, nm in (_S.get('kname') or {}).items():
+            if s.endswith(': ' + str(k)): s = s[:-len(str(k))] + nm
+        return _j(dict(ok=False, error=s, errors=[s]))
     except Exception as e:                      # geometry library hiccup: report instead of crashing the worker
         msg = 'คำนวณไม่สำเร็จ (' + type(e).__name__ + ') — ลองจำนวนชุดอื่น หรือส่งไฟล์ให้ผู้ดูแลตรวจ'
         return _j(dict(ok=False, error=msg, errors=[msg]))
@@ -103,6 +106,27 @@ def _thin_list(p, cap=200):
 
 STD = {'MDF6': '#57D669', 'MDF4': '#0A7DB5', 'MDF9': '#FF0000', 'PLY9': '#FF8C00', 'PLY5': '#FF00FF', 'กระดาษอัด2.5': '#663333'}
 
+def _fit(p):
+    """does the part fit a 1219 x 2420 sheet with the standard clearances? ('ok'|'tight'|'big', text)"""
+    try:
+        loops = [np.asarray(L['pts'], float)[:, :2] for L in p['loops']]
+        outer = max(loops, key=lambda q: np.ptp(q[:, 0]) * np.ptp(q[:, 1]))
+        ch = [np.asarray(c['pts'], float)[:, :2] for c in p['cham']]
+        q = dict(outline=outer, cham=np.vstack(ch) if ch else None)
+        f = mass.fits(q)
+        if f == 'ok': return f, None
+        W, H = mass.SW - 2 * mass.INSET, mass.SH - 2 * mass.INSET
+        fp = min((mass.footprint(q, r) for r in (0, 90)), key=lambda t: max(t['w'] - W, t['h'] - H))
+        L = max(np.ptp(outer[:, 0]), np.ptp(outer[:, 1])); need = max(fp['w'] + 2 * mass.INSET, fp['h'] + 2 * mass.INSET)
+        over = need - mass.SH if fp['h'] > H else need - mass.SW
+        ov = f'เกินแผ่นไป {over:.1f} มม.' if over >= 0.05 else 'เท่ากับแผ่นพอดี ไม่เหลือที่เผื่อเลย'
+        if f == 'tight':
+            return f, (f'ชิ้นยาว {L:.1f} มม. · เส้น R45 วิ่งเกือบสุดชิ้น ปลายเส้นต้องห่างขอบแผ่น 30 มม. ทั้งสองปลาย '
+                       f'รวมต้องใช้ {need:.1f} มม. {ov}')
+        return f, f'ชิ้นใหญ่เกินแผ่น 1219 × 2420 (รวมระยะขอบแล้วต้องใช้ {need:.0f} มม.) — จัดลงแผ่นไม่ได้'
+    except Exception:
+        return 'ok', None
+
 def open_step(data, fname):
     try:
         text = bytes(data).decode('latin-1')
@@ -126,12 +150,13 @@ def open_step(data, fname):
             p['out_side'] = 1 if d >= 0 else -1; p['amb'] = (not p['chamfer']) and not p.get('curved') and abs(d) / L < 0.25
         rows = []
         for i, p in enumerate(ok):
+            fit, fitmsg = _fit(p)
             warn = None
             if p['wood'] is None: warn = 'สีนี้ไม่อยู่ในมาตรฐาน — ไม่รู้ว่าเป็นไม้อะไร'
             elif p['wthick'] and abs(p['wthick'] - p['th']) > 0.6: warn = f'สีบอก {p["wood"]} ({p["wthick"]:g} มม.) แต่ชิ้นหนา {p["th"]:g} มม.'
             outline = [_thin_list(L['pts']) for L in p['loops']]
             rows.append(dict(i=i, name=p['name'], color=p['color'], wood=p['wood'], th=p['th'], r45=p['chamfer'], kerf=bool(p.get('curved')), out=p['out_side'], amb=p['amb'],
-                             w=round(p['size'][0], 1), h=round(p['size'][1], 1), warn=warn, pv=outline, bad=p.get('thick_warn'), inner=bool(p.get('skin_inner')),
+                             w=round(p['size'][0], 1), h=round(p['size'][1], 1), warn=warn, pv=outline, bad=p.get('thick_warn'), inner=bool(p.get('skin_inner')), fit=fit, fitmsg=fitmsg,
                              cham=[_thin_list(c['pts']) for c in p['cham']], kf=[_thin_list(k) for k in p.get('kerf', [])]))
         if not ok: return _j(dict(ok=False, error='ไม่พบชิ้นงานแบนในไฟล์', skip=skip))
         return _j(dict(ok=True, name=_S['name'], parts=rows, skip=skip))
@@ -163,6 +188,13 @@ def set_labels(js):
         data = toeps.build(_S['parts'], _S['name'])
         _S['one'] = data
         J = mass.open_job(data, _S['name'] + '.eps')
+        relax = set(q.get('relax') or []); _S['kname'] = {}
+        for m in J['mats'].values():
+            for mp in m['parts']:
+                k = int(str(mp['key']).split(':')[0]) - 1
+                if 0 <= k < len(_S['parts']):
+                    _S['kname'][mp['key']] = _S['parts'][k]['name']
+                    if k in relax: mp['relax'] = True
         for m in J['mats'].values(): m['sheets'] = m['sheets'] * 999       # one part per input frame: always repack
         _S['job'] = J
         mats = [dict(wood=w, wood_txt=mass.WOODTXT(w), thick=m['thick'], parts=len(m['parts']),
