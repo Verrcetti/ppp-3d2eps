@@ -91,6 +91,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 .kc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .kc span{font-size:12px;padding:2px 8px;border-radius:99px;background:light-dark(#f1efe9,#22262b);display:inline-flex;align-items:center;gap:5px}
 .kc i{width:10px;height:4px;border-radius:2px;display:inline-block}
+.ori{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;font-size:14px}.ori .lb{color:var(--mute);margin-right:2px}.ori button{min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.ori button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:600}.ori button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .note{font-size:13px;color:var(--warn);margin:4px 0}
 .ask{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;background:light-dark(#fff8ee,#241c12);font-size:14px}.ask .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .file{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:8px}
@@ -163,7 +164,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><g stroke-linejoin="round" stroke-width="1.6"><path d="M16 5 L26 10.5 L16 16 L6 10.5 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00"/><path d="M6 10.5 L16 16 L16 27 L6 21.5 Z" fill="#ff8c00" fill-opacity=".15" stroke="#ff8c00"/><path d="M26 10.5 L16 16 L16 27 L26 21.5 Z" fill="#efe6d4" fill-opacity=".12" stroke="#efe6d4" stroke-opacity=".8"/></g></svg>
- <h1 id="ttl">PPP.3D2EPS<span class="ver" id="verb">V 1.8</span></h1>
+ <h1 id="ttl">PPP.3D2EPS<span class="ver" id="verb">V 1.9</span></h1>
  <button class="ib" id="palBtn" aria-label="จานสีมาตรฐาน" title="จานสีมาตรฐาน CorelDRAW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.5-.9-2.5 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="10.5" r="1.2" fill="currentColor"/></svg></button>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
@@ -237,7 +238,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
    <div id="tbl"></div>
    <div class="sel" style="align-items:flex-end"><label>จัดกี่ชุด<input type="number" id="nIn" min="1" max="30" value="1" inputmode="numeric"></label><button class="btn pri" id="goBtn">จัดเรียง</button></div>
   </div>
-  <div id="result"></div>
+  <div class="ori" id="oriBox" style="margin:10px 2px 6px" role="group" aria-label="แนวการจัดเรียง"><span class="lb">แนวการจัดเรียง</span><button type="button" data-o="auto">อัตโนมัติ</button><button type="button" data-o="v" title="ชิ้นเรียงเป็นแถวตั้งชิดขอบซ้าย">แนวตั้ง</button><button type="button" data-o="h" title="ชิ้นเรียงเป็นแถวนอนชิดขอบล่าง">แนวนอน</button></div><div id="result"></div>
  </div>
 </section>
 </main>
@@ -262,7 +263,7 @@ b.r45{font-size:11px;color:#fff;background:#e03131;border-radius:5px;padding:1px
 </div></div>
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script>
-const APP_VER='V 1.8';
+const APP_VER='V 1.9';
 const $=id=>document.getElementById(id);
 const WCOL={MDF6:'#57d669',MDF9:'#ff2b2b',PLY9:'#ff8c00',PLY5:'#ff00ff',MDF4:'#0a7db5','กระดาษอัด2.5':'#663333'};
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -388,6 +389,13 @@ function renderTable(){if(!JOB)return;const R=JOB.rows;
  $('tbl').innerHTML=R.length?`<table class="tb sel1"><tr><th>ชุด</th>${JOB.mats.map(m=>`<th>${sw(m.wood)}${esc(m.wood_txt)}</th>`).join('')}<th>รวม</th><th>ใช้ไม้</th></tr>${R.map(r=>`<tr data-n="${r.n}" class="${JOB.best===r.n?'best':''}${+$('nIn').value===r.n?' cur':''}"><td>${r.n}${JOB.best===r.n?' ★':''}${r.full?' <small>เต็ม '+r.total+' แผ่น</small>':''}</td>${r.per.map(p=>`<td>${p.nsheets}</td>`).join('')}<td><b>${r.total}</b></td><td>${r.util}%</td></tr>`).join('')}</table><p class="hint" style="margin:6px 0 0">ตัวเลข = จำนวนแผ่นไม้ (คำนวณแบบเร็ว ตอนกดจัดเรียงจะลองละเอียดกว่านี้) · ★ = ใช้ไม้คุ้มที่สุด · "เต็ม" = ชุดมากที่สุดที่ยังใช้แผ่นเท่านี้ · แตะแถวเพื่อเลือก${JOB.extra?`<br>กำลังลองจำนวนชุดเพิ่ม (${JOB.tryN||7} ชุด) เพื่อหาจุดคุ้ม…`:JOB.lastN?`<br>ลองถึง ${JOB.lastN} ชุดแล้ว · จำนวนอื่นพิมพ์ในช่องจัดกี่ชุดได้`:''}</p>`:'<p class="hint">กำลังคำนวณ…</p>';
  document.querySelectorAll('#tbl tr[data-n]').forEach(tr=>tr.onclick=()=>{$('nIn').value=tr.dataset.n;renderTable()})}
 $('nIn').oninput=renderTable;
+/* แนวการจัดเรียง (shared by PPP.Mass and PPP.3D2EPS, remembered on this device): when the number of boards is the same,
+   prefer parts stacked in columns from the left (แนวตั้ง) or in rows from the bottom (แนวนอน) */
+let ORI='auto';try{ORI=localStorage.getItem('pppOrient')||'auto'}catch(_){}
+function oriUI(){document.querySelectorAll('.ori button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===ORI)))}
+call({t:'orient',o:ORI}).catch(()=>{});oriUI();
+document.querySelectorAll('.ori button').forEach(b=>b.onclick=async()=>{if(b.dataset.o===ORI)return;ORI=b.dataset.o;try{localStorage.setItem('pppOrient',ORI)}catch(_){}oriUI();
+ await call({t:'orient',o:ORI});if(RES&&JOB&&!(typeof blocked==='function'&&blocked()))$('goBtn').click()});
 $('goBtn').onclick=async()=>{if(JOB)JOB.stop=true;const n=Math.max(1,Math.min(30,parseInt($('nIn').value)||1));$('nIn').value=n;
  busy(`กำลังจัดเรียง ${n} ชุด`,'ลองจัดหลายแบบแล้วเลือกแบบที่ใช้แผ่นน้อยที่สุด จากนั้นอ่านไฟล์กลับมาตรวจระยะทุกชิ้น (อาจใช้เวลาครึ่งนาทีถึงนาที)');
  try{const r=await call({t:'make',n});busy();if(r.error&&!r.sheets){showMsg('จัดเรียงไม่ได้: '+r.error);return}RES=r;CURS=0;ALL=true;$('allS').classList.add('on');renderResult();drawSheet()}catch(e){busy();showMsg('จัดเรียงไม่ได้: '+e.message)}};

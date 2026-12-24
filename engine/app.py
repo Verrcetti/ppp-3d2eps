@@ -21,6 +21,10 @@ def open_job(data, fname):
     except ValueError as e:
         return _j(dict(ok=False, error=str(e)))
 
+def set_orient(o):
+    mass.ORIENT = o if o in ('v', 'h') else 'auto'
+    return _j(dict(ok=True, orient=mass.ORIENT))
+
 def table_row(n):
     J = _S['job']; P = mass.plan(J, int(n), full=False)
     tot = sum(p['nsheets'] for p in P)
