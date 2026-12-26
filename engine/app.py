@@ -189,13 +189,17 @@ def set_labels(js):
                 s, h, rot = labelmod.place(p, G, t)
                 if s is None: miss.append(p['name'])
                 p['lab'] = s
-        data = toeps.build(_S['parts'], _S['name'])
+        excl = set(q.get('excl') or []); _S['excl'] = excl           # parts the user left out (e.g. acrylic, cut elsewhere)
+        use = [k for k in range(len(_S['parts'])) if k not in excl]
+        if not use: return _j(dict(ok=False, error='ไม่มีชิ้นงานให้จัด — ต้องเลือกใช้อย่างน้อย 1 ชิ้น'))
+        data = toeps.build([_S['parts'][k] for k in use], _S['name'])
         _S['one'] = data
         J = mass.open_job(data, _S['name'] + '.eps')
         relax = set(q.get('relax') or []); _S['kname'] = {}
         for m in J['mats'].values():
             for mp in m['parts']:
-                k = int(str(mp['key']).split(':')[0]) - 1
+                f = int(str(mp['key']).split(':')[0]) - 1          # frame number in the EPS -> part index
+                k = use[f] if 0 <= f < len(use) else -1
                 if 0 <= k < len(_S['parts']):
                     _S['kname'][mp['key']] = _S['parts'][k]['name']
                     if k in relax: mp['relax'] = True
@@ -209,7 +213,8 @@ def set_labels(js):
 
 def dxf_zip():
     b = io.BytesIO(); z = zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED)
-    for p in _S['parts']:
+    for k, p in enumerate(_S['parts']):
+        if k in (_S.get('excl') or ()): continue
         nm = re.sub(r'[^A-Za-z0-9 ._-]', '_', p['name'])
         fn = (p['label'] + ' ' if p.get('label') else '') + nm + (' R45' if p['chamfer'] else '') + ('_FLAT_KERF' if p.get('curved') else '') + '.dxf'
         z.writestr(fn, dxfw.part_dxf(p))
