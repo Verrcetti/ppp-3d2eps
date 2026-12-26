@@ -39,21 +39,27 @@ def loop_raw(L, dx, dy):
     raw.append(('z',))
     return [r if r[0] == 'z' else (r[0],) + tuple(v + (dx if i % 2 == 0 else dy) for i, v in enumerate(r[1:])) for r in raw]
 
+def part_objs(p, dx, dy):
+    """the part's lines (outline, holes, kerf, label, R45) placed at dx, dy: [(rgb 0-1, [raw paths])]"""
+    objs = []
+    c = p.get('out_color') or p['color']; col = tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    objs.append((col, [loop_raw(L, dx, dy) for L in p['loops']]))
+    if p.get('kerf'):
+        objs.append(((0x8F / 255, 0x68 / 255, 0x38 / 255), [[('m', *(q[0] + [dx, dy]))] + [('l', *(v + [dx, dy])) for v in q[1:]] for q in p['kerf']]))
+    if p.get('lab'):
+        objs.append(((0x65 / 255, 0, 0), [[('m', *(q[0] + [dx, dy]))] + [('l', *(v + [dx, dy])) for v in q[1:]] for q in p['lab']]))
+    red = p.get('red')
+    for c in p['cham']:
+        q = c['pts'] + [dx, dy]
+        objs.append(((0, 0, 0) if red else (1, 0, 0), [[('m', *q[0])] + [('l', *v) for v in q[1:]]]))
+    return objs
+
 def build(parts, name):
     objs = []; X = 0.0
     for p in parts:
         w, h = p['size']; fw, fh = max(w + 60, 160), max(h + 60, 160)
         dx, dy = X + 30, 30
-        c = p.get('out_color') or p['color']; col = tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
-        objs.append((col, [loop_raw(L, dx, dy) for L in p['loops']]))
-        if p.get('kerf'):
-            objs.append(((0x8F / 255, 0x68 / 255, 0x38 / 255), [[('m', *(q[0] + [dx, dy]))] + [('l', *(v + [dx, dy])) for v in q[1:]] for q in p['kerf']]))
-        if p.get('lab'):
-            objs.append(((0x65 / 255, 0, 0), [[('m', *(q[0] + [dx, dy]))] + [('l', *(v + [dx, dy])) for v in q[1:]] for q in p['lab']]))
-        red = p.get('red')
-        for c in p['cham']:
-            q = c['pts'] + [dx, dy]
-            objs.append(((0, 0, 0) if red else (1, 0, 0), [[('m', *q[0])] + [('l', *v) for v in q[1:]]]))
+        objs += part_objs(p, dx, dy)
         objs.append(((0, 0, 0), [[('m', X, 0), ('l', X + fw, 0), ('l', X + fw, fh), ('l', X, fh), ('z',)]]))
         X += fw + 300
     L = ['%!PS-Adobe-3.0 EPSF-3.0', '%%Creator: PPP.Mass (STEP)', f'%%Title: {name.encode("ascii","replace").decode()}',

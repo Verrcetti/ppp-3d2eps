@@ -53,6 +53,10 @@ def make(n):
         P = mass.plan(J, n, full=True)
         data, frames = mass.write_eps(J, P, n)
         R = check_mass.check(J, P, data, n)
+        out = [_S['parts'][k] for k in _S.get('out', [])]
+        if out:                                  # checked without them, saved with them (after the boards)
+            data, frames = mass.write_eps(J, P, n, extra=[(p['size'][0], p['size'][1], toeps.part_objs(p, 0, 0)) for p in out])
+            R['notes'] = list(R['notes']) + [f'แยกไว้นอกแผ่น {len(out)} ชิ้น (ยาวเกิน 2390 มม.): ' + ', '.join(((p.get('label') or '') + ' ' + p['name']).strip() for p in out)]
         _S['eps'] = data
         sheets = []; num = 0
         for p in P:
@@ -152,9 +156,9 @@ def open_step(data, fname):
         for p in ok:                       # which side faces away from the model centre (show face 'outside')
             v = p['centroid'] - C; d = float(p['n'] @ v); L = float(np.linalg.norm(v)) or 1
             p['out_side'] = 1 if d >= 0 else -1; p['amb'] = (not p['chamfer']) and not p.get('curved') and abs(d) / L < 0.25
-        rows = []
+        rows = []; _S['fit'] = {}
         for i, p in enumerate(ok):
-            fit, fitmsg = _fit(p)
+            fit, fitmsg = _fit(p); _S.setdefault('fit', {})[i] = fit
             warn = None
             if p['wood'] is None: warn = 'สีนี้ไม่อยู่ในมาตรฐาน — ไม่รู้ว่าเป็นไม้อะไร'
             elif p['wthick'] and abs(p['wthick'] - p['th']) > 0.6: warn = f'สีบอก {p["wood"]} ({p["wthick"]:g} มม.) แต่ชิ้นหนา {p["th"]:g} มม.'
@@ -190,8 +194,11 @@ def set_labels(js):
                 if s is None: miss.append(p['name'])
                 p['lab'] = s
         excl = set(q.get('excl') or []); _S['excl'] = excl           # parts the user left out (e.g. acrylic, cut elsewhere)
-        use = [k for k in range(len(_S['parts'])) if k not in excl]
-        if not use: return _j(dict(ok=False, error='ไม่มีชิ้นงานให้จัด — ต้องเลือกใช้อย่างน้อย 1 ชิ้น'))
+        # parts longer than a board allows (2420 - 15 - 15 = 2390, or wider than 1189) are not arranged: they go
+        # outside the boards in the EPS and stay in the DXF zip (user 26/12/2569)
+        _S['out'] = [k for k in range(len(_S['parts'])) if k not in excl and (_S.get('fit') or {}).get(k) == 'big']
+        use = [k for k in range(len(_S['parts'])) if k not in excl and k not in _S['out']]
+        if not use: return _j(dict(ok=False, error='ไม่มีชิ้นงานที่ลงแผ่นได้ — ต้องเลือกใช้อย่างน้อย 1 ชิ้น'))
         data = toeps.build([_S['parts'][k] for k in use], _S['name'])
         _S['one'] = data
         J = mass.open_job(data, _S['name'] + '.eps')
@@ -213,11 +220,11 @@ def set_labels(js):
 
 def dxf_zip():
     b = io.BytesIO(); z = zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED)
+    aside = set(_S.get('excl') or ()) | set(_S.get('out') or ())
     for k, p in enumerate(_S['parts']):
-        if k in (_S.get('excl') or ()): continue
         nm = re.sub(r'[^A-Za-z0-9 ._-]', '_', p['name'])
         fn = (p['label'] + ' ' if p.get('label') else '') + nm + (' R45' if p['chamfer'] else '') + ('_FLAT_KERF' if p.get('curved') else '') + '.dxf'
-        z.writestr(fn, dxfw.part_dxf(p))
+        z.writestr(('ไม่ได้จัดลงแผ่น/' if k in aside else '') + fn, dxfw.part_dxf(p))
     z.close(); return b.getvalue()
 
 def one_set_eps(): return _S.get('one', b'')

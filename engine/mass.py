@@ -438,7 +438,7 @@ def text_polys(txt, x, y, cap=60.0, stroke=5.0, maxw=None):
 def latin(s):
     return ''.join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in ' .-')).strip()
 
-def write_eps(job, P, n):
+def write_eps(job, P, n, extra=None):
     """all output sheets in one EPS (Corel can import it; PPP.CNC reads it directly)"""
     PT = eps.PT
     objs = []          # (rgb, fill, [raw paths in mm])
@@ -469,6 +469,10 @@ def write_eps(job, P, n):
                     rings = [pg.exterior] + list(pg.interiors)
                     objs.append(((0, 0, 0), True, [[('m',) + tuple(r.coords[0])] + [('l',) + tuple(c) for c in r.coords[1:]] + [('z',)] for r in rings]))
             X += fw + 400.0
+    for w, h, eo in (extra or []):          # parts too long for any board: laid out after the boards, no frame (PPP.CNC skips them)
+        for col, paths in eo:
+            objs.append((col, False, [shift_raw(r, X, 0) for r in paths]))
+        X += w + 200.0
     W = X; lines = []
     lines.append('%!PS-Adobe-3.0 EPSF-3.0')
     lines.append('%%Creator: PPP.Mass (พิพัฒนพงศ์การช่าง)'.encode('ascii', 'replace').decode())
